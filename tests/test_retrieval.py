@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from milvus_industrial_rag.backend import InMemoryBackend
 from milvus_industrial_rag.embedding import HashingEmbedder
+from milvus_industrial_rag.milvus_backend import MilvusBackend
 from milvus_industrial_rag.models import SearchHit
 from milvus_industrial_rag.retrieval import (
     HybridRetriever,
@@ -48,7 +48,7 @@ def test_fuse_rrf_orders_by_reciprocal_rank() -> None:
     assert fuse_rrf([[_hit("a#000")]], rrf_k=60, limit=0) == []
 
 
-def test_hybrid_retriever_merges_dense_and_lexical(populated_backend) -> None:
+def test_hybrid_retriever_uses_milvus_dense_results(populated_backend) -> None:
     backend, embedder = populated_backend
     retriever = HybridRetriever(
         backend,
@@ -60,9 +60,10 @@ def test_hybrid_retriever_merges_dense_and_lexical(populated_backend) -> None:
     assert len(hits) <= 3
     assert hits[0].doc_id == "grid_1"
     dense_hits = retriever.retrieve("主变压器油温", mode="dense")
-    lexical_hits = retriever.retrieve("主变压器油温", mode="lexical")
-    assert dense_hits and lexical_hits
-    assert {hit.doc_id for hit in lexical_hits} == {"grid_1"}
+    assert dense_hits
+    assert dense_hits[0].doc_id == "grid_1"
+    with pytest.raises(RuntimeError):
+        retriever.retrieve("主变压器油温", mode="lexical")
 
 
 def test_hybrid_retriever_respects_filters_and_top_k(populated_backend) -> None:
@@ -77,34 +78,9 @@ def test_hybrid_retriever_respects_filters_and_top_k(populated_backend) -> None:
         retriever.retrieve("瓦斯", mode="bogus")
 
 
-class _DenseOnlyBackend(InMemoryBackend):
-    @property
-    def supports_lexical(self) -> bool:
-        return False
-
-    def lexical_search(self, query, top_k, filters=None):
-        raise NotImplementedError
-
-
-def test_dense_only_backend_falls_back_to_dense_in_hybrid_mode(populated_backend) -> None:
-    backend, embedder = populated_backend
-    dense_only = _DenseOnlyBackend()
-    dense_only.upsert(
-        list(backend._chunks.values()),  # noqa: SLF001 - test-only access
-        [backend._vectors[cid] for cid in backend._chunks],  # noqa: SLF001
+def test_retriever_with_empty_milvus_collection_returns_empty(tmp_path) -> None:
+    backend = MilvusBackend(
+        uri=str(tmp_path / "empty.db"), collection_name="empty_kb", embed_dim=16
     )
-    retriever = HybridRetriever(dense_only, embedder, RetrievalConfig(top_k=2))
-    hits = retriever.retrieve("瓦斯浓度")
-    assert hits
-    assert hits[0].doc_id == "coal_1"
-    with pytest.raises(RuntimeError):
-        retriever.retrieve("瓦斯浓度", mode="lexical")
-
-
-def test_retriever_with_empty_backend_returns_empty() -> None:
-    retriever = HybridRetriever(
-        InMemoryBackend(),
-        HashingEmbedder(dim=16),
-        RetrievalConfig(mode="hybrid", top_k=2),
-    )
+    retriever = HybridRetriever(backend, HashingEmbedder(dim=16), RetrievalConfig(top_k=2))
     assert retriever.retrieve("瓦斯") == []

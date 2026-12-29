@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from milvus_industrial_rag.backend import InMemoryBackend
 from milvus_industrial_rag.embedding import HashingEmbedder
+from milvus_industrial_rag.milvus_backend import MilvusBackend
 from milvus_industrial_rag.models import SearchHit
 from milvus_industrial_rag.rag import ExtractiveGenerator, RAGService, split_sentences
 from milvus_industrial_rag.retrieval import HybridRetriever, RetrievalConfig
@@ -23,9 +23,12 @@ def test_answer_contains_citations_and_relevant_evidence(populated_backend) -> N
     assert answer.hits[0].doc_id == "coal_1"
 
 
-def test_answer_without_hits_returns_fallback() -> None:
+def test_answer_without_hits_returns_fallback(tmp_path) -> None:
+    backend = MilvusBackend(
+        uri=str(tmp_path / "empty.db"), collection_name="empty_kb", embed_dim=16
+    )
     service = RAGService(
-        HybridRetriever(InMemoryBackend(), HashingEmbedder(dim=16), RetrievalConfig(top_k=2))
+        HybridRetriever(backend, HashingEmbedder(dim=16), RetrievalConfig(top_k=2))
     )
     answer = service.answer("知识库为空时会返回什么？")
     assert "未在知识库中检索到" in answer.text
@@ -52,6 +55,7 @@ def test_service_uses_injected_generator(populated_backend) -> None:
     answer = service.answer("主变压器油温", filters={"domain": "power_grid"})
     assert answer.text == "自定义回答"
     assert generator.calls == [("主变压器油温", len(answer.hits))]
+    assert answer.hits
     assert all(hit.domain == "power_grid" for hit in answer.hits)
 
 

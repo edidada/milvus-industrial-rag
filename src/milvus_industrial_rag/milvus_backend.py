@@ -1,8 +1,8 @@
 """Milvus-backed vector store using pymilvus ``MilvusClient``.
 
-Only this module needs pymilvus (optional extra ``milvus``). All other
-modules and the test suite run against ``InMemoryBackend`` or an injected
-fake client, so CI verifies the Milvus integration path without a server.
+Only this module needs pymilvus (optional extra ``milvus`` for a Milvus
+standalone server, or ``milvus-lite`` for the embedded Milvus engine used by
+tests and CI). No in-memory backend is involved.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ def _milvus_datatype(dtype_name: str) -> Any:
         from pymilvus import DataType
     except ImportError as exc:  # pragma: no cover - exercised only without extra
         raise RuntimeError(
-            "pymilvus is not installed; install the optional extra: "
+            "pymilvus is not installed; install the Milvus extra: "
             "poetry install --extras milvus"
         ) from exc
     mapping = {
@@ -74,9 +74,14 @@ class MilvusBackend:
         collection_name: str = "industrial_kb",
         embed_dim: int = 256,
         token: str | None = None,
+        username: str | None = None,
+        password: str | None = None,
+        database: str = "default",
         client: Any | None = None,
         datatype_resolver: Callable[[str], Any] | None = None,
     ) -> None:
+        if not uri:
+            raise ValueError("uri must not be empty")
         if not collection_name:
             raise ValueError("collection_name must not be empty")
         if embed_dim <= 0:
@@ -85,14 +90,30 @@ class MilvusBackend:
         self.collection_name = collection_name
         self.embed_dim = embed_dim
         self.token = token or None
+        self._username = username or ""
+        self._password = password or ""
+        if bool(self._username) != bool(self._password):
+            raise ValueError("username and password must be provided together")
+        self.database = database or ""
         self._client = client
         self._datatype_resolver = datatype_resolver or _milvus_datatype
         self._ready = False
 
     @property
     def supports_lexical(self) -> bool:
-        # Scalar-filtered dense retrieval only; lexical fallback is dense.
+        # Scalar-filtered dense retrieval only; hybrid mode falls back to dense.
         return False
+
+    def _connection_kwargs(self) -> dict[str, Any]:
+        kwargs: dict[str, Any] = {"uri": self.uri}
+        if self.token:
+            kwargs["token"] = self.token
+        elif self._username:
+            kwargs["user"] = self._username
+            kwargs["password"] = self._password
+        if self.database:
+            kwargs["db_name"] = self.database
+        return kwargs
 
     def _connection(self) -> Any:
         if self._client is None:
@@ -100,13 +121,10 @@ class MilvusBackend:
                 from pymilvus import MilvusClient
             except ImportError as exc:
                 raise RuntimeError(
-                    "pymilvus is not installed; install the optional extra: "
+                    "pymilvus is not installed; install the Milvus extra: "
                     "poetry install --extras milvus"
                 ) from exc
-            kwargs: dict[str, Any] = {"uri": self.uri}
-            if self.token:
-                kwargs["token"] = self.token
-            self._client = MilvusClient(**kwargs)
+            self._client = MilvusClient(**self._connection_kwargs())
         return self._client
 
     def ensure_ready(self) -> None:
@@ -137,7 +155,11 @@ class MilvusBackend:
                 collection_name=self.collection_name,
                 schema=schema,
                 index_params=index_params,
+                consistency_level="Strong",
             )
+        # Collections may be released after a Milvus restart or between
+        # processes (Milvus Lite opens a fresh connection per CLI invocation).
+        client.load_collection(collection_name=self.collection_name)
         self._ready = True
 
     def upsert(self, chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]) -> int:
@@ -176,6 +198,7 @@ class MilvusBackend:
             collection_name=self.collection_name,
             filter="",
             output_fields=["count(*)"],
+            consistency_level="Strong",
         )
         if not rows:
             return 0
@@ -203,6 +226,7 @@ class MilvusBackend:
             "limit": top_k,
             "output_fields": ["chunk_id", "doc_id", "title", "source", "domain", "text"],
             "search_params": {"metric_type": "COSINE"},
+            "consistency_level": "Strong",
         }
         if expression:
             search_kwargs["filter"] = expression

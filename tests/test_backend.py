@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from milvus_industrial_rag.backend import InMemoryBackend, validate_filters
+from milvus_industrial_rag.backend import validate_filters
 from milvus_industrial_rag.chunking import chunk_document
 from milvus_industrial_rag.embedding import HashingEmbedder
-from milvus_industrial_rag.models import Document
+from milvus_industrial_rag.milvus_backend import MilvusBackend
 
 
 def test_dense_search_ranks_relevant_document_first(populated_backend) -> None:
@@ -14,6 +14,7 @@ def test_dense_search_ranks_relevant_document_first(populated_backend) -> None:
     assert hits
     assert hits[0].doc_id == "coal_1"
     assert hits[0].chunk_id.startswith("coal_1#")
+    assert hits[0].title == "瓦斯规程"
     assert hits[0].score >= hits[-1].score
 
 
@@ -28,14 +29,11 @@ def test_dense_search_applies_metadata_filters(populated_backend) -> None:
     assert backend.dense_search(query, top_k=3, filters={"doc_id": "missing"}) == []
 
 
-def test_lexical_search_uses_bm25_and_filters(populated_backend) -> None:
+def test_milvus_backend_is_dense_only(populated_backend) -> None:
     backend, _ = populated_backend
-    hits = backend.lexical_search("主变压器油温", top_k=3)
-    assert hits
-    assert hits[0].doc_id == "grid_1"
-    assert hits[0].score > 0
-    assert backend.lexical_search("主变压器油温", top_k=3, filters={"domain": "wind_power"}) == []
-    assert backend.lexical_search("   ", top_k=3) == []
+    assert backend.supports_lexical is False
+    with pytest.raises(NotImplementedError):
+        backend.lexical_search("瓦斯", top_k=3)
 
 
 def test_filters_validation() -> None:
@@ -76,10 +74,20 @@ def test_dense_search_edge_cases(populated_backend) -> None:
     backend, embedder = populated_backend
     assert backend.dense_search(embedder.embed("瓦斯"), top_k=0) == []
     assert backend.dense_search(embedder.embed("瓦斯"), top_k=2, filters={"doc_id": "missing"}) == []
+    with pytest.raises(ValueError):
+        backend.dense_search(embedder.embed("瓦斯"), top_k=2, filters={"unknown": "x"})
 
 
-def test_clear_resets_backend(populated_backend) -> None:
+def test_clear_recreates_empty_collection(populated_backend) -> None:
     backend, _ = populated_backend
     backend.clear()
     assert backend.count() == 0
-    assert backend.lexical_search("瓦斯", top_k=3) == []
+    assert backend.dense_search(HashingEmbedder(dim=64).embed("瓦斯"), top_k=3) == []
+
+
+def test_empty_backend_returns_no_hits(tmp_path) -> None:
+    backend = MilvusBackend(
+        uri=str(tmp_path / "empty.db"), collection_name="empty_kb", embed_dim=16
+    )
+    assert backend.dense_search(HashingEmbedder(dim=16).embed("瓦斯"), top_k=3) == []
+    assert backend.count() == 0

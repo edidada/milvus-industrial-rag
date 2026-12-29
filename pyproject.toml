@@ -5,7 +5,7 @@ build-backend = "poetry.core.masonry.api"
 [project]
 name = "milvus-industrial-rag"
 version = "0.1.0"
-description = "Industrial knowledge-base RAG over Milvus-style vector retrieval, with an offline in-memory backend for CI."
+description = "Industrial knowledge-base RAG over Milvus vector retrieval (Poetry PEP 621, no in-memory backend)."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "edidada" }]
@@ -18,6 +18,7 @@ dependencies = []
 
 [project.optional-dependencies]
 milvus = ["pymilvus==3.0.7"]
+milvus-lite = ["pymilvus==3.0.7", "milvus-lite==3.2.2"]
 
 [project.scripts]
 milvus-rag = "milvus_industrial_rag.cli:main"

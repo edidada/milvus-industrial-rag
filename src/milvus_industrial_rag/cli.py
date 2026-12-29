@@ -1,13 +1,22 @@
-"""Command line interface: ``milvus-rag {demo,search,ask,ingest}``."""
+"""Command line interface: ``milvus-rag {demo,search,ask,ingest}``.
+
+Every command talks to a real Milvus deployment (standalone server or Milvus
+Lite file database). Connection settings can be passed as flags or through
+``MILVUS_RAG_URI`` / ``MILVUS_RAG_USER`` / ``MILVUS_RAG_PASSWORD`` /
+``MILVUS_RAG_DATABASE`` / ``MILVUS_RAG_TOKEN`` environment variables.
+
+The ``MILVUS_RAG_*`` prefix is intentional: pymilvus itself reads
+``MILVUS_URI`` at import time and rejects local Milvus Lite file paths there.
+"""
 
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from .backend import InMemoryBackend, VectorBackend
 from .dataset import load_bundled_documents, load_jsonl
 from .embedding import HashingEmbedder
 from .ingest import Ingestor
@@ -19,6 +28,7 @@ from .retrieval import VALID_MODES, HybridRetriever, RetrievalConfig
 DEFAULT_EMBED_DIM = 256
 DEFAULT_COLLECTION = "industrial_kb"
 DEFAULT_URI = "http://localhost:19530"
+DEFAULT_DATABASE = "default"
 DEFAULT_CHUNK_SIZE = 320
 DEFAULT_OVERLAP = 64
 DEFAULT_TOP_K = 4
@@ -30,43 +40,52 @@ DEMO_QUESTIONS = (
 )
 
 
+def _env(name: str, fallback: str = "") -> str:
+    return os.environ.get(name, fallback)
+
+
+def _add_milvus_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--uri", default=_env("MILVUS_RAG_URI", DEFAULT_URI), help="Milvus 地址，默认读取 MILVUS_RAG_URI")
+    parser.add_argument("--user", default=_env("MILVUS_RAG_USER"), help="Milvus 用户名，默认读取 MILVUS_RAG_USER")
+    parser.add_argument(
+        "--password",
+        default=_env("MILVUS_RAG_PASSWORD"),
+        help="Milvus 密码，默认读取 MILVUS_RAG_PASSWORD（推荐用环境变量，避免进入 shell 历史）",
+    )
+    parser.add_argument("--database", default=_env("MILVUS_RAG_DATABASE", DEFAULT_DATABASE), help="Milvus 数据库名")
+    parser.add_argument("--token", default=_env("MILVUS_RAG_TOKEN"), help="Milvus API token（与用户名密码二选一）")
+    parser.add_argument("--collection", default=DEFAULT_COLLECTION, help="集合名称")
+    parser.add_argument("--embed-dim", type=int, default=DEFAULT_EMBED_DIM, help="向量维度")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="milvus-rag",
-        description="工业知识库 RAG：Milvus 向量检索演示（内存后端可离线运行）",
+        description="工业知识库 RAG：基于 Milvus 向量检索（不走内存后端）",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    demo = subparsers.add_parser("demo", help="使用内存后端跑离线演示，不连接 Milvus")
+    demo = subparsers.add_parser("demo", help="向 Milvus 写入内置示例文档并运行问答演示")
+    _add_milvus_args(demo)
     demo.add_argument("--mode", choices=VALID_MODES, default="hybrid")
     demo.add_argument("--top-k", type=int, default=3)
     demo.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE)
     demo.add_argument("--overlap", type=int, default=DEFAULT_OVERLAP)
 
     for name, help_text in (
-        ("search", "检索知识库并打印命中片段"),
-        ("ask", "检索并生成带引用的回答"),
+        ("search", "在 Milvus 知识库中检索并打印命中片段"),
+        ("ask", "在 Milvus 知识库中检索并生成带引用的回答"),
     ):
         command = subparsers.add_parser(name, help=help_text)
         command.add_argument("query")
-        command.add_argument("--backend", choices=("memory", "milvus"), default="memory")
-        command.add_argument("--data", type=Path, default=None, help="JSONL 文档路径（仅 memory 后端）")
-        command.add_argument("--uri", default=DEFAULT_URI)
-        command.add_argument("--token", default="")
-        command.add_argument("--collection", default=DEFAULT_COLLECTION)
-        command.add_argument("--embed-dim", type=int, default=DEFAULT_EMBED_DIM)
+        _add_milvus_args(command)
         command.add_argument("--domain", default=None, help="按业务域过滤，例如 coal_mine / power_grid")
         command.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
         command.add_argument("--mode", choices=VALID_MODES, default="hybrid")
-        command.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE)
-        command.add_argument("--overlap", type=int, default=DEFAULT_OVERLAP)
 
     ingest = subparsers.add_parser("ingest", help="把 JSONL 文档切分、向量化并写入 Milvus 集合")
     ingest.add_argument("data", type=Path)
-    ingest.add_argument("--uri", default=DEFAULT_URI)
-    ingest.add_argument("--token", default="")
-    ingest.add_argument("--collection", default=DEFAULT_COLLECTION)
-    ingest.add_argument("--embed-dim", type=int, default=DEFAULT_EMBED_DIM)
+    _add_milvus_args(ingest)
     ingest.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE)
     ingest.add_argument("--overlap", type=int, default=DEFAULT_OVERLAP)
 
@@ -83,16 +102,29 @@ def _print_hit(index: int, hit: SearchHit) -> None:
     print(f"   {snippet}")
 
 
-def _run_demo(args: argparse.Namespace) -> int:
-    documents = load_bundled_documents()
-    embedder = HashingEmbedder(dim=DEFAULT_EMBED_DIM)
-    backend = InMemoryBackend()
-    ingestor = Ingestor(backend, embedder, chunk_size=args.chunk_size, overlap=args.overlap)
-    report = ingestor.ingest(documents)
-    service = RAGService(
-        HybridRetriever(backend, embedder, _retrieval_config(args.mode, args.top_k))
+def _make_backend(args: argparse.Namespace) -> MilvusBackend:
+    return MilvusBackend(
+        uri=args.uri,
+        collection_name=args.collection,
+        embed_dim=args.embed_dim,
+        token=args.token or None,
+        username=args.user or None,
+        password=args.password or None,
+        database=args.database,
     )
-    print("离线演示：内存后端（无需 Milvus 服务）")
+
+
+def _run_demo(args: argparse.Namespace) -> int:
+    config = _retrieval_config(args.mode, args.top_k)
+    documents = load_bundled_documents()
+    embedder = HashingEmbedder(dim=args.embed_dim)
+    backend = _make_backend(args)
+    report = Ingestor(backend, embedder, chunk_size=args.chunk_size, overlap=args.overlap).ingest(
+        documents
+    )
+    service = RAGService(HybridRetriever(backend, embedder, config))
+    print("Milvus 后端演示（真实连接 Milvus，不走内存后端）")
+    print(f"目标：{args.uri} / database={args.database} / collection={args.collection}")
     print(f"已加载文档 {report.documents} 篇，切分并写入 {report.chunks} 个 chunk。")
     for question in DEMO_QUESTIONS:
         answer = service.answer(question)
@@ -104,32 +136,11 @@ def _run_demo(args: argparse.Namespace) -> int:
 
 
 def _run_query(args: argparse.Namespace) -> int:
+    config = _retrieval_config(args.mode, args.top_k)
     embedder = HashingEmbedder(dim=args.embed_dim)
-    if args.backend == "milvus":
-        if args.data is not None:
-            raise ValueError("--data 仅用于 memory 后端；写入 Milvus 请先执行 ingest 子命令")
-        backend: VectorBackend = MilvusBackend(
-            uri=args.uri,
-            collection_name=args.collection,
-            embed_dim=args.embed_dim,
-            token=args.token or None,
-        )
-        backend.ensure_ready()
-    else:
-        documents = load_jsonl(args.data) if args.data else load_bundled_documents()
-        memory_backend = InMemoryBackend()
-        report = Ingestor(
-            memory_backend, embedder, chunk_size=args.chunk_size, overlap=args.overlap
-        ).ingest(documents)
-        print(
-            f"[memory] 已加载 {report.documents} 篇文档 / {report.chunks} 个 chunk",
-            file=sys.stderr,
-        )
-        backend = memory_backend
-
-    service = RAGService(
-        HybridRetriever(backend, embedder, _retrieval_config(args.mode, args.top_k))
-    )
+    backend = _make_backend(args)
+    backend.ensure_ready()
+    service = RAGService(HybridRetriever(backend, embedder, config))
     filters = {"domain": args.domain} if args.domain else None
     if args.command == "search":
         hits = service.retriever.retrieve(args.query, filters=filters)
@@ -151,12 +162,7 @@ def _run_query(args: argparse.Namespace) -> int:
 def _run_ingest(args: argparse.Namespace) -> int:
     documents = load_jsonl(args.data)
     embedder = HashingEmbedder(dim=args.embed_dim)
-    backend = MilvusBackend(
-        uri=args.uri,
-        collection_name=args.collection,
-        embed_dim=args.embed_dim,
-        token=args.token or None,
-    )
+    backend = _make_backend(args)
     report = Ingestor(backend, embedder, chunk_size=args.chunk_size, overlap=args.overlap).ingest(
         documents
     )
@@ -176,7 +182,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "ingest":
             return _run_ingest(args)
         return _run_query(args)
-    except (ValueError, RuntimeError, FileNotFoundError, NotImplementedError) as exc:
+    except Exception as exc:  # noqa: BLE001 - CLI turns backend errors into exit code 2
         print(f"错误：{exc}", file=sys.stderr)
         return 2
 

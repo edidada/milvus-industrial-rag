@@ -7,19 +7,42 @@ import pytest
 from milvus_industrial_rag.cli import main
 
 
-def test_demo_runs_offline_without_milvus(capsys) -> None:
+def _use_milvus_lite(monkeypatch, tmp_path, filename: str = "milvus.db") -> str:
+    uri = str(tmp_path / filename)
+    for key in (
+        "MILVUS_URI",
+        "MILVUS_USER",
+        "MILVUS_PASSWORD",
+        "MILVUS_TOKEN",
+        "MILVUS_RAG_URI",
+        "MILVUS_RAG_USER",
+        "MILVUS_RAG_PASSWORD",
+        "MILVUS_RAG_TOKEN",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("MILVUS_RAG_URI", uri)
+    monkeypatch.setenv("MILVUS_RAG_DATABASE", "default")
+    return uri
+
+
+def test_demo_runs_against_real_milvus_engine(monkeypatch, tmp_path, capsys) -> None:
+    uri = _use_milvus_lite(monkeypatch, tmp_path)
     assert main(["demo"]) == 0
     captured = capsys.readouterr()
-    assert "离线演示：内存后端（无需 Milvus 服务）" in captured.out
+    assert "Milvus 后端演示" in captured.out
+    assert "不走内存后端" in captured.out
+    assert "database=default" in captured.out
+    assert "collection=industrial_kb" in captured.out
     assert "已加载文档 8 篇" in captured.out
-    assert "问题：" in captured.out
-    assert "回答：" in captured.out
-    assert "引用：" in captured.out
     assert "必须停止工作" in captured.out
+    assert "引用：" in captured.out
     assert captured.err == ""
+    assert (tmp_path / "milvus.db").exists()
+    assert uri == str(tmp_path / "milvus.db")
 
 
-def test_search_with_memory_backend_from_jsonl(tmp_path, capsys) -> None:
+def test_ingest_then_search_and_ask(monkeypatch, tmp_path, capsys) -> None:
+    _use_milvus_lite(monkeypatch, tmp_path)
     path = tmp_path / "docs.jsonl"
     docs = [
         {
@@ -38,49 +61,93 @@ def test_search_with_memory_backend_from_jsonl(tmp_path, capsys) -> None:
         },
     ]
     path.write_text("\n".join(json.dumps(doc) for doc in docs), encoding="utf-8")
-    assert main(["search", "轴承温度超过多少切换备用泵", "--data", str(path), "--top-k", "2"]) == 0
+    assert main(["ingest", str(path), "--collection", "pump_kb", "--embed-dim", "64"]) == 0
+    captured = capsys.readouterr()
+    assert "已写入 Milvus collection pump_kb：文档 2 篇" in captured.out
+    assert "chunk 2 个" in captured.out
+
+    assert main(
+        [
+            "search",
+            "轴承温度超过多少切换备用泵",
+            "--collection",
+            "pump_kb",
+            "--embed-dim",
+            "64",
+            "--top-k",
+            "2",
+        ]
+    ) == 0
     captured = capsys.readouterr()
     assert "检索到 2 条结果" in captured.out
     assert "pump_1" in captured.out
-    assert "[memory] 已加载 2 篇文档" in captured.err
+
+    assert main(
+        [
+            "ask",
+            "轴承温度超过多少切换备用泵",
+            "--collection",
+            "pump_kb",
+            "--embed-dim",
+            "64",
+            "--domain",
+            "chemical",
+            "--top-k",
+            "1",
+        ]
+    ) == 0
+    captured = capsys.readouterr()
+    assert "70℃" in captured.out
+    assert "引用：" in captured.out
+    assert "pump_1" in captured.out
 
 
-def test_ask_with_domain_filter(capsys) -> None:
-    assert main(["ask", "主变压器油温超过多少需要报告值班长", "--domain", "power_grid", "--top-k", "1"]) == 0
+def test_ask_with_domain_filter_after_demo_ingest(monkeypatch, tmp_path, capsys) -> None:
+    _use_milvus_lite(monkeypatch, tmp_path)
+    assert main(["demo"]) == 0
+    capsys.readouterr()
+    assert main(
+        ["ask", "主变压器油温超过多少需要报告值班长", "--domain", "power_grid", "--top-k", "1"]
+    ) == 0
     captured = capsys.readouterr()
     assert "85℃" in captured.out
     assert "引用：" in captured.out
     assert "grid_001" in captured.out
 
 
-def test_ask_in_lexical_mode(capsys) -> None:
-    assert main(["ask", "齿轮箱振动速度预警", "--mode", "lexical", "--top-k", "1"]) == 0
-    captured = capsys.readouterr()
-    assert "4.5" in captured.out
-    assert "引用：" in captured.out
-
-
-def test_empty_query_returns_zero_hits(capsys) -> None:
+def test_empty_query_returns_zero_hits(monkeypatch, tmp_path, capsys) -> None:
+    _use_milvus_lite(monkeypatch, tmp_path)
     assert main(["search", "   "]) == 0
     captured = capsys.readouterr()
     assert "检索到 0 条结果" in captured.out
 
 
-def test_invalid_combinations_report_errors(tmp_path, capsys) -> None:
-    assert main(["search", "瓦斯", "--data", str(tmp_path / "missing.jsonl")]) == 2
-    assert "错误：" in capsys.readouterr().err
+def test_lexical_mode_reports_unsupported_on_milvus_backend(monkeypatch, tmp_path, capsys) -> None:
+    _use_milvus_lite(monkeypatch, tmp_path)
+    assert main(["search", "瓦斯", "--mode", "lexical"]) == 2
+    captured = capsys.readouterr()
+    assert "lexical" in captured.err.lower()
 
-    assert main(["search", "瓦斯", "--backend", "milvus", "--data", str(tmp_path / "x.jsonl")]) == 2
-    assert "--data 仅用于 memory 后端" in capsys.readouterr().err
 
+def test_invalid_combinations_report_errors(monkeypatch, tmp_path, capsys) -> None:
+    _use_milvus_lite(monkeypatch, tmp_path)
     assert main(["ingest", str(tmp_path / "missing.jsonl")]) == 2
     assert "document file not found" in capsys.readouterr().err
 
     assert main(["demo", "--top-k", "0"]) == 2
     assert "top_k must be positive" in capsys.readouterr().err
 
+    assert main(["search", "瓦斯", "--user", "root"]) == 2
+    assert "username and password must be provided together" in capsys.readouterr().err
+
 
 def test_argparse_rejects_unknown_mode() -> None:
     with pytest.raises(SystemExit) as exc_info:
         main(["demo", "--mode", "bogus"])
+    assert exc_info.value.code == 2
+
+
+def test_memory_backend_option_is_gone() -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(["search", "瓦斯", "--backend", "memory"])
     assert exc_info.value.code == 2

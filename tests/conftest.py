@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from milvus_industrial_rag.backend import InMemoryBackend
 from milvus_industrial_rag.embedding import HashingEmbedder
 from milvus_industrial_rag.ingest import Ingestor
+from milvus_industrial_rag.milvus_backend import MilvusBackend
 from milvus_industrial_rag.models import Document
 
 
@@ -43,9 +43,14 @@ def sample_documents() -> list[Document]:
 
 @pytest.fixture
 def populated_backend(
-    sample_documents: list[Document],
-) -> tuple[InMemoryBackend, HashingEmbedder]:
+    sample_documents: list[Document], tmp_path
+) -> tuple[MilvusBackend, HashingEmbedder]:
+    """Real Milvus engine (Milvus Lite file database), no in-memory backend."""
     embedder = HashingEmbedder(dim=64)
-    backend = InMemoryBackend()
+    backend = MilvusBackend(
+        uri=str(tmp_path / "milvus_lite.db"),
+        collection_name="test_kb",
+        embed_dim=64,
+    )
     Ingestor(backend, embedder, chunk_size=80, overlap=10).ingest(sample_documents)
     return backend, embedder

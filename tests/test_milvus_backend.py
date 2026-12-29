@@ -1,18 +1,17 @@
 from __future__ import annotations
 
 import sys
+import types
 from typing import Any
 
 import pytest
 
 from milvus_industrial_rag.backend import validate_filters
-from milvus_industrial_rag.embedding import HashingEmbedder
 from milvus_industrial_rag.milvus_backend import (
     MilvusBackend,
     build_filter_expression,
 )
 from milvus_industrial_rag.models import Chunk
-from milvus_industrial_rag.retrieval import HybridRetriever, RetrievalConfig
 
 COLLECTION = "industrial_kb"
 
@@ -40,6 +39,7 @@ class FakeMilvusClient:
         self.collections: set[str] = set()
         self.schema_options: list[dict[str, Any]] = []
         self.created: list[dict[str, Any]] = []
+        self.loaded: list[str] = []
         self.rows: dict[str, dict[str, dict[str, Any]]] = {}
         self.search_calls: list[dict[str, Any]] = []
         self.search_result: list[list[dict[str, Any]]] = []
@@ -56,11 +56,21 @@ class FakeMilvusClient:
     def prepare_index_params(self) -> FakeIndexParams:
         return FakeIndexParams()
 
-    def create_collection(self, collection_name: str, schema: Any, index_params: Any) -> None:
+    def create_collection(
+        self, collection_name: str, schema: Any, index_params: Any, **kwargs: Any
+    ) -> None:
         self.collections.add(collection_name)
         self.created.append(
-            {"name": collection_name, "schema": schema, "index_params": index_params}
+            {
+                "name": collection_name,
+                "schema": schema,
+                "index_params": index_params,
+                "options": kwargs,
+            }
         )
+
+    def load_collection(self, collection_name: str) -> None:
+        self.loaded.append(collection_name)
 
     def upsert(self, collection_name: str, data: list[dict[str, Any]]) -> dict[str, int]:
         bucket = self.rows.setdefault(collection_name, {})
@@ -73,7 +83,11 @@ class FakeMilvusClient:
         return self.search_result
 
     def query(
-        self, collection_name: str, filter: str, output_fields: list[str]
+        self,
+        collection_name: str,
+        filter: str,
+        output_fields: list[str],
+        **kwargs: Any,
     ) -> list[dict[str, Any]]:
         self.query_calls.append((collection_name, filter, output_fields))
         return [{"count(*)": len(self.rows.get(collection_name, {}))}]
@@ -104,13 +118,14 @@ def _sample_chunk(chunk_id: str = "coal_1#000") -> Chunk:
     )
 
 
-def test_ensure_ready_creates_collection_schema_and_index() -> None:
+def test_ensure_ready_creates_collection_schema_and_loads_it() -> None:
     client = FakeMilvusClient()
     backend = _make_backend(client)
     backend.ensure_ready()
     assert len(client.created) == 1
     created = client.created[0]
     assert created["name"] == COLLECTION
+    assert created["options"] == {"consistency_level": "Strong"}
     assert client.schema_options == [{"auto_id": False, "enable_dynamic_field": True}]
     fields = created["schema"].fields
     assert [field["field_name"] for field in fields] == [
@@ -134,17 +149,95 @@ def test_ensure_ready_creates_collection_schema_and_index() -> None:
     assert indexes == [
         {"field_name": "dense_vector", "index_type": "AUTOINDEX", "metric_type": "COSINE"}
     ]
+    assert client.loaded == [COLLECTION]
     backend.ensure_ready()
     assert len(client.created) == 1
+    assert client.loaded == [COLLECTION]
 
 
-def test_ensure_ready_reuses_existing_collection() -> None:
+def test_ensure_ready_loads_existing_collection_without_recreating() -> None:
     client = FakeMilvusClient()
     client.collections.add(COLLECTION)
     backend = _make_backend(client)
     backend.ensure_ready()
     assert client.created == []
     assert client.schema_options == []
+    assert client.loaded == [COLLECTION]
+
+
+def test_connection_passes_username_password_and_database(monkeypatch) -> None:
+    created_kwargs: dict[str, Any] = {}
+    client = FakeMilvusClient()
+
+    module = types.ModuleType("pymilvus")
+
+    def factory(**kwargs: Any) -> FakeMilvusClient:
+        created_kwargs.update(kwargs)
+        return client
+
+    module.MilvusClient = factory  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "pymilvus", module)
+
+    backend = MilvusBackend(
+        uri="http://localhost:19530",
+        collection_name=COLLECTION,
+        embed_dim=4,
+        username="root",
+        password="test-password",
+        database="default",
+        datatype_resolver=lambda dtype_name: f"DT_{dtype_name.upper()}",
+    )
+    backend.ensure_ready()
+    assert created_kwargs == {
+        "uri": "http://localhost:19530",
+        "user": "root",
+        "password": "test-password",
+        "db_name": "default",
+    }
+    assert client.created
+
+
+def test_token_takes_precedence_over_password_auth(monkeypatch) -> None:
+    created_kwargs: dict[str, Any] = {}
+    client = FakeMilvusClient()
+    module = types.ModuleType("pymilvus")
+
+    def factory(**kwargs: Any) -> FakeMilvusClient:
+        created_kwargs.update(kwargs)
+        return client
+
+    module.MilvusClient = factory  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "pymilvus", module)
+
+    backend = MilvusBackend(
+        uri="http://localhost:19530",
+        collection_name=COLLECTION,
+        embed_dim=4,
+        token="api-token",
+        username="root",
+        password="test-password",
+        database="default",
+        datatype_resolver=lambda dtype_name: f"DT_{dtype_name.upper()}",
+    )
+    backend.ensure_ready()
+    assert created_kwargs == {
+        "uri": "http://localhost:19530",
+        "token": "api-token",
+        "db_name": "default",
+    }
+
+
+def test_constructor_validates_auth_and_arguments() -> None:
+    with pytest.raises(ValueError, match="username and password"):
+        MilvusBackend(username="root")
+    with pytest.raises(ValueError, match="username and password"):
+        MilvusBackend(password="secret")
+    with pytest.raises(ValueError):
+        MilvusBackend(collection_name="")
+    with pytest.raises(ValueError):
+        MilvusBackend(embed_dim=0)
+    with pytest.raises(ValueError):
+        MilvusBackend(uri="")
 
 
 def test_upsert_rows_and_validation() -> None:
@@ -200,6 +293,7 @@ def test_dense_search_builds_milvus_request_and_maps_hits() -> None:
     assert call["filter"] == 'domain == "coal_mine"'
     assert call["data"] == [[0.1, 0.2, 0.3, 0.4]]
     assert call["search_params"] == {"metric_type": "COSINE"}
+    assert call["consistency_level"] == "Strong"
     assert "text" in call["output_fields"]
 
 
@@ -230,40 +324,6 @@ def test_build_filter_expression_is_sorted_and_injection_safe() -> None:
     with pytest.raises(ValueError):
         build_filter_expression({"unknown": "x"})
     assert validate_filters({"doc_id": "coal_1"}) == {"doc_id": "coal_1"}
-
-
-def test_lexical_search_is_unsupported_and_hybrid_falls_back_to_dense() -> None:
-    client = FakeMilvusClient()
-    client.collections.add(COLLECTION)
-    client.search_result = [
-        [
-            {
-                "id": "coal_1#000",
-                "distance": 0.8,
-                "entity": {
-                    "chunk_id": "coal_1#000",
-                    "doc_id": "coal_1",
-                    "title": "瓦斯规程",
-                    "source": "规程",
-                    "domain": "coal_mine",
-                    "text": "必须撤出人员",
-                },
-            }
-        ]
-    ]
-    backend = _make_backend(client)
-    assert backend.supports_lexical is False
-    with pytest.raises(NotImplementedError):
-        backend.lexical_search("瓦斯", top_k=1)
-    retriever = HybridRetriever(
-        backend,
-        HashingEmbedder(dim=4),
-        RetrievalConfig(mode="hybrid", top_k=1, candidate_k=1),
-    )
-    hits = retriever.retrieve("瓦斯浓度", filters={"domain": "coal_mine"})
-    assert [hit.chunk_id for hit in hits] == ["coal_1#000"]
-    with pytest.raises(RuntimeError):
-        retriever.retrieve("瓦斯浓度", mode="lexical")
 
 
 def test_clear_drops_collection_and_allows_recreation() -> None:
