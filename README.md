@@ -101,6 +101,8 @@ JSONL 每行一个文档对象，`doc_id` 与 `text` 必填，`title`、`domain`
 
 ## 生产化说明与当前边界
 
+> 严格的生产环境对标评估、阻断项与验收门禁见 [`docs/production-readiness.md`](docs/production-readiness.md)：当前为 POC 级（23.5/100），不具备生产上线条件。
+
 - `HashingEmbedder` 是离线占位实现，用于让 CI 和演示无外部模型依赖；生产环境应替换为 BGE / sentence-transformers / 托管 Embedding API，并保持与集合 `embed_dim` 一致后重新 ingest。
 - `ExtractiveGenerator` 是离线抽取式回退，不含大模型；生产环境实现 `rag.Generator` 协议并注入 `RAGService` 即可（例如把 `Answer.hits` 拼成带引用的上下文交给 LLM）。
 - `MilvusBackend` 当前仅实现稠密向量检索 + 标量过滤；`hybrid` 模式在 Milvus 后端自动降级为 dense（`lexical` 模式会明确报错）。
