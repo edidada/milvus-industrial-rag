@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & test (Python 3.15)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Install Poetry
+        run: python -m pip install "poetry==2.5.3"
+
+      - name: Install dependencies
+        run: poetry install --no-interaction --no-ansi
+
+      - name: Build wheel and sdist
+        run: poetry build
+
+      - name: Run tests
+        run: poetry run pytest -q
+
+      - name: Run offline demo (in-memory backend, no Milvus service)
+        run: poetry run milvus-rag demo
+
+      - name: Smoke test wheel in clean venv
+        run: |
+          python -m venv /tmp/wheel-smoke
+          /tmp/wheel-smoke/bin/python -m pip install --quiet dist/*.whl
+          /tmp/wheel-smoke/bin/milvus-rag --help
+          /tmp/wheel-smoke/bin/milvus-rag demo

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["poetry-core==2.5.0"]
+build-backend = "poetry.core.masonry.api"
+
+[project]
+name = "milvus-industrial-rag"
+version = "0.1.0"
+description = "Industrial knowledge-base RAG over Milvus-style vector retrieval, with an offline in-memory backend for CI."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "edidada" }]
+keywords = ["milvus", "rag", "vector-database", "industrial", "retrieval"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+milvus = ["pymilvus==3.0.7"]
+
+[project.scripts]
+milvus-rag = "milvus_industrial_rag.cli:main"
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.poetry]
+packages = [{ include = "milvus_industrial_rag", from = "src" }]
+include = [{ path = "src/milvus_industrial_rag/data/*.jsonl", format = ["sdist", "wheel"] }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
