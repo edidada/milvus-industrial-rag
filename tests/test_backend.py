@@ -23,7 +23,9 @@ def test_dense_search_applies_metadata_filters(populated_backend) -> None:
     hits = backend.dense_search(query, top_k=3, filters={"domain": "power_grid"})
     assert hits
     assert {hit.doc_id for hit in hits} == {"grid_1"}
-    assert backend.dense_search(query, top_k=3, filters={"domain": "wind_power"}) == []
+    wind_hits = backend.dense_search(query, top_k=3, filters={"domain": "wind_power"})
+    assert [hit.doc_id for hit in wind_hits] == ["wind_1"]
+    assert backend.dense_search(query, top_k=3, filters={"doc_id": "missing"}) == []
 
 
 def test_lexical_search_uses_bm25_and_filters(populated_backend) -> None:
