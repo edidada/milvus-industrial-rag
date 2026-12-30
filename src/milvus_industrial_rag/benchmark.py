@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .backend import VectorBackend
-from .embedding import HashingEmbedder
+from .embedding import Embedder
 from .models import Chunk
 
 BENCH_DOMAINS = (
@@ -98,7 +98,7 @@ def _synthetic_text(index: int, rng: random.Random) -> str:
 
 def run_benchmark(
     backend: VectorBackend,
-    embedder: HashingEmbedder,
+    embedder: Embedder,
     config: BenchmarkConfig | None = None,
     cleanup: bool = True,
 ) -> dict[str, Any]:

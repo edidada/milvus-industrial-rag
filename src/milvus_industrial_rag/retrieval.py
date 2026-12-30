@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from .backend import VectorBackend
-from .embedding import HashingEmbedder
+from .embedding import Embedder
 from .models import SearchHit
 from .rerank import Reranker
 
@@ -55,7 +55,7 @@ class HybridRetriever:
     def __init__(
         self,
         backend: VectorBackend,
-        embedder: HashingEmbedder,
+        embedder: Embedder,
         config: RetrievalConfig | None = None,
         reranker: Reranker | None = None,
     ) -> None:

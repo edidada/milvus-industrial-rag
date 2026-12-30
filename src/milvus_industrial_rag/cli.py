@@ -20,7 +20,8 @@ from pathlib import Path
 
 from .benchmark import BenchmarkConfig, run_benchmark
 from .dataset import load_bundled_documents, load_jsonl
-from .embedding import HashingEmbedder
+from .embedding import Embedder, HashingEmbedder
+from .http_embedding import OpenAICompatibleEmbedder
 from .evaluation import (
     evaluate_questions,
     load_bundled_golden_questions,
@@ -69,6 +70,24 @@ def _add_milvus_args(parser: argparse.ArgumentParser) -> None:
         default=_env("MILVUS_RAG_ANALYZER_TYPE") or None,
         help="BM25 文本分析器类型；默认 standalone 用 chinese、Milvus Lite 用 jieba",
     )
+    parser.add_argument(
+        "--embedding-base-url",
+        default=_env("MILVUS_RAG_EMBEDDING_BASE_URL"),
+        help="OpenAI 兼容 Embedding API 基地址，默认读取 MILVUS_RAG_EMBEDDING_BASE_URL",
+    )
+    parser.add_argument(
+        "--embedding-model",
+        default=_env("MILVUS_RAG_EMBEDDING_MODEL"),
+        help="Embedding 模型名，默认读取 MILVUS_RAG_EMBEDDING_MODEL",
+    )
+    parser.add_argument(
+        "--embedding-api-key",
+        default=_env("MILVUS_RAG_EMBEDDING_API_KEY"),
+        help="Embedding API Key，推荐使用环境变量 MILVUS_RAG_EMBEDDING_API_KEY",
+    )
+    parser.add_argument("--embedding-timeout", type=float, default=30.0, help="Embedding 请求超时秒数")
+    parser.add_argument("--embedding-batch-size", type=int, default=64, help="Embedding 批大小")
+    parser.add_argument("--embedding-retries", type=int, default=2, help="Embedding 瞬态错误重试次数")
 
 
 def _add_llm_args(parser: argparse.ArgumentParser) -> None:
@@ -92,6 +111,24 @@ def _add_llm_args(parser: argparse.ArgumentParser) -> None:
         type=float,
         default=30.0,
         help="LLM 请求超时秒数",
+    )
+
+
+def _make_embedder(args: argparse.Namespace) -> Embedder:
+    base_url = (getattr(args, "embedding_base_url", "") or "").strip()
+    model = (getattr(args, "embedding_model", "") or "").strip()
+    if not base_url and not model:
+        return HashingEmbedder(dim=args.embed_dim)
+    if not base_url or not model:
+        raise ValueError("--embedding-base-url and --embedding-model must be provided together")
+    return OpenAICompatibleEmbedder(
+        base_url=base_url,
+        model=model,
+        dim=args.embed_dim,
+        api_key=getattr(args, "embedding_api_key", "") or None,
+        timeout=getattr(args, "embedding_timeout", 30.0),
+        batch_size=getattr(args, "embedding_batch_size", 64),
+        max_retries=getattr(args, "embedding_retries", 2),
     )
 
 
@@ -243,7 +280,7 @@ def _run_demo(args: argparse.Namespace) -> int:
     config = _retrieval_config(args.mode, args.top_k)
     reranker = _make_reranker(args)
     documents = load_bundled_documents()
-    embedder = HashingEmbedder(dim=args.embed_dim)
+    embedder = _make_embedder(args)
     backend = _make_backend(args)
     report = Ingestor(backend, embedder, chunk_size=args.chunk_size, overlap=args.overlap).ingest(
         documents
@@ -270,7 +307,7 @@ def _run_demo(args: argparse.Namespace) -> int:
 def _run_query(args: argparse.Namespace) -> int:
     config = _retrieval_config(args.mode, args.top_k)
     reranker = _make_reranker(args)
-    embedder = HashingEmbedder(dim=args.embed_dim)
+    embedder = _make_embedder(args)
     backend = _make_backend(args)
     backend.ensure_ready()
     service = RAGService(
@@ -297,7 +334,7 @@ def _run_query(args: argparse.Namespace) -> int:
 
 def _run_ingest(args: argparse.Namespace) -> int:
     documents = load_jsonl(args.data)
-    embedder = HashingEmbedder(dim=args.embed_dim)
+    embedder = _make_embedder(args)
     backend = _make_backend(args)
     report = Ingestor(backend, embedder, chunk_size=args.chunk_size, overlap=args.overlap).ingest(
         documents
@@ -317,7 +354,7 @@ def _run_eval(args: argparse.Namespace) -> int:
         if args.dataset
         else load_bundled_golden_questions()
     )
-    embedder = HashingEmbedder(dim=args.embed_dim)
+    embedder = _make_embedder(args)
     backend = _make_backend(args)
     backend.ensure_ready()
     service = RAGService(
@@ -379,7 +416,7 @@ def _run_benchmark(args: argparse.Namespace) -> int:
         domain_filter=args.domain_filter,
     )
     backend = _make_backend(args)
-    embedder = HashingEmbedder(dim=args.embed_dim)
+    embedder = _make_embedder(args)
     result = run_benchmark(backend, embedder, config, cleanup=not args.no_cleanup)
     print(f"压测集合：{args.collection}（目标 {args.uri} / database={args.database}）")
     print(json.dumps(result, ensure_ascii=False, indent=2))

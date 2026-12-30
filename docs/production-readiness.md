@@ -43,7 +43,8 @@
 ### B. Embedding 与索引（P0）
 
 现状证据：
-- `embedding.py` 中 `HashingEmbedder` 是特征哈希词袋，维度 256，仅适合离线演示；无法处理语义同义、跨表述召回。
+- 已新增 `OpenAICompatibleEmbedder` 适配层（OpenAI 兼容 `/embeddings`、批处理、429/5xx/传输重试退避、4xx 快速失败、维度/有限值/零向量校验、可选归一化）与 `Embedder` 协议，CLI 支持 `MILVUS_RAG_EMBEDDING_*` 配置；已有假 transport 单测，尚未连接真实模型 endpoint。
+- `embedding.py` 中 `HashingEmbedder` 是特征哈希词袋，维度 256，仍为默认/CI 占位实现，无法处理语义同义、跨表述召回。
 - `schema.py` 无 `embedding_model`、`embedding_version`、`content_hash` 字段；模型升级后无法判断哪些向量需要重建。
 - `milvus_backend.py` 仅创建 `AUTOINDEX + COSINE`，未根据数据规模选择 HNSW/IVF/DiskANN、未做参数调优与召回率验证。
 
@@ -137,7 +138,7 @@
 
 ## 3. 上线前必须关闭的 P0 阻断项
 
-1. 生产级 embedding 替换 `HashingEmbedder`，建立模型/维度/版本治理与重建流程。
+1. 生产级 embedding 替换 `HashingEmbedder`（适配层已实现，真实 endpoint 联调、模型/维度/版本治理与重建流程未完成）。
 2. 建立 golden QA 评测集与 CI 质量门禁：recall@k、nDCG、answer correctness、citation precision、faithfulness、拒答率。
 3. 接入真实 LLM 生成与逐句引用校验；无证据拒答；冲突处理。
 4. 打通真实 Milvus 的 BM25/稀疏 + 稠密混合检索（已完成，旧 schema 需重建）与真实 Rerank 联调（适配层已实现，真实 endpoint 与 golden QA 前后对比未完成，缺少相关性阈值校准）。
@@ -209,4 +210,5 @@
 - LLM 接入骨架：新增 `OpenAICompatibleGenerator`（OpenAI 兼容 `/chat/completions`、grounding prompt、无证据拒答约束、引用编号要求）及 CLI/env 配置；假 transport 单测通过，尚未用真实 LLM endpoint 联调/评测。
 - 真实 BM25 混合检索：`MilvusBackend` 新建集合带 `FunctionType.BM25` + `SPARSE_FLOAT_VECTOR`，`lexical_search` 与 RRF `hybrid` 在真实 Milvus 3.0.8 跑通；真实评测带过滤 hybrid 与 dense 持平（citation 0.9737），无过滤 hybrid citation 0.8158 低于 dense 0.8684，暴露 BM25 跨域噪声与缺 Rerank 问题；抽取式生成器改为名次先验排序以消除 RRF 分数量级差异。全量测试 71 项通过，CI 与本地 Milvus Lite/standalone 均验证。
 - Rerank 适配层：新增 `HTTPReranker`（`/rerank` 请求与响应解析、fail-open/strict 策略）并接入 `HybridRetriever` 与 CLI/eval；假 transport 单测通过，尚未接入真实 rerank 服务，当前整体仍不满足生产级重排验收。
-- 以上进展不改变本报告总评分：向量模型、真实 Rerank 联调、ACL/审计、可观测性、规模化压测等 P0 仍未关闭。
+- Embedding 适配层：新增 `OpenAICompatibleEmbedder`（`/embeddings`、批处理、重试退避、响应校验）并接入全部 CLI 命令与 `Embedder` 协议；假 transport 单测通过，尚未用真实模型 endpoint 做召回评测，模型版本治理/重建/双索引未实现。
+- 以上进展不改变本报告总评分：生产 embedding 真实联调与版本治理、真实 Rerank 联调、ACL/审计、可观测性、规模化压测等 P0 仍未关闭。

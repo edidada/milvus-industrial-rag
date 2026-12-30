@@ -11,6 +11,7 @@ import hashlib
 import math
 import re
 from collections.abc import Sequence
+from typing import Protocol
 
 _CJK_RUN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
 _LATIN_WORD = re.compile(r"[a-z0-9]+")
@@ -40,6 +41,16 @@ def cosine_similarity(a: Sequence[float], b: Sequence[float]) -> float:
     if norm_a == 0.0 or norm_b == 0.0:
         return 0.0
     return dot / (norm_a * norm_b)
+
+
+class Embedder(Protocol):
+    """Dense embedder contract shared by hashing and production adapters."""
+
+    dim: int
+
+    def embed(self, text: str) -> list[float]: ...
+
+    def embed_many(self, texts: Sequence[str]) -> list[list[float]]: ...
 
 
 class HashingEmbedder:

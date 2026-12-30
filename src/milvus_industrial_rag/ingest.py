@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from .backend import VectorBackend
 from .chunking import chunk_document
-from .embedding import HashingEmbedder
+from .embedding import Embedder
 from .models import Chunk, Document
 
 
@@ -24,7 +24,7 @@ class Ingestor:
     def __init__(
         self,
         backend: VectorBackend,
-        embedder: HashingEmbedder,
+        embedder: Embedder,
         chunk_size: int = 320,
         overlap: int = 64,
     ) -> None:

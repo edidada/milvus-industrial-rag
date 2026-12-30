@@ -19,7 +19,7 @@
 JSONL 文档
    │  chunking.py（段落合并 + 滑窗 overlap）
    ▼
-Chunk ──► embedding.py（HashingEmbedder，纯标准库、确定性）
+Chunk ──► embedding.py（HashingEmbedder，纯标准库、确定性）/ http_embedding.py（OpenAI 兼容 Embedding API，生产可选）
    │
    ▼
 ingest.py ──► milvus_backend.py（MilvusClient：建集合/索引、load、upsert、search、标量过滤）
@@ -38,7 +38,8 @@ cli.py（milvus-rag demo / search / ask / ingest / eval / benchmark，全部直�
 | --- | --- |
 | `models.py` | `Document`、`Chunk`、`SearchHit`、`Answer` 数据模型 |
 | `chunking.py` | 段落感知切分，超长段落按 `chunk_size` / `overlap` 滑窗；`chunk_id = doc_id#seq` 保证幂等 |
-| `embedding.py` | 中英文混合分词（CJK bigram + 英文/数字词）与哈希向量，L2 归一化 |
+| `embedding.py` | `Embedder` 协议、中英文混合分词（CJK bigram + 英文/数字词）与 `HashingEmbedder` 哈希向量（L2 归一化，离线/CI 占位） |
+| `http_embedding.py` | `OpenAICompatibleEmbedder`：调用 OpenAI 兼容 `/embeddings`，支持批处理、`Authorization`、超时、429/5xx/网络瞬态重试退避、维度/有限值/零向量校验与 L2 归一化 |
 | `schema.py` | Milvus 集合字段定义（`chunk_id` 主键、`doc_id`/`domain`/`source` 标量过滤字段、`dense_vector`、`sparse_vector`）与过滤字段白名单 |
 | `backend.py` | `VectorBackend` 协议与过滤参数校验（不再包含内存后端） |
 | `milvus_backend.py` | `MilvusBackend`：用户名/密码/数据库/Token/TLS 地址连接参数，延迟导入 `pymilvus`；`ensure_ready` 建 schema（含 `text` analyzer 与 Milvus `FunctionType.BM25` 稀疏字段）、`AUTOINDEX`+`COSINE` 稠密索引、`SPARSE_INVERTED_INDEX`+`BM25` 稀疏索引并 `load_collection`；`upsert`、`dense_search`、`lexical_search`、`count`、`clear`；过滤表达式白名单且转义 |
@@ -92,6 +93,28 @@ poetry run milvus-rag eval --top-k 3 --json-report eval-report.json
 poetry run milvus-rag benchmark --chunks 2000 --queries 200 --concurrency 8 \
   --collection industrial_kb_bench
 ```
+
+### 可选：接入生产 Embedding
+
+不配置 Embedding 参数时使用离线 `HashingEmbedder`（维度由 `--embed-dim` 决定，默认 256）。配置后所有命令（`demo/ingest/search/ask/eval/benchmark`）改用 OpenAI 兼容 `/embeddings` 接口，`--embed-dim` 必须等于模型输出维度，且切换模型后需要重建集合并重新 ingest：
+
+| 环境变量 | 命令行参数 | 说明 |
+| --- | --- | --- |
+| `MILVUS_RAG_EMBEDDING_BASE_URL` | `--embedding-base-url` | 如 `https://api.example.com/v1` 或 `https://host/v1/embeddings` |
+| `MILVUS_RAG_EMBEDDING_MODEL` | `--embedding-model` | 如 `bge-m3`，必须与 base-url 成对提供 |
+| `MILVUS_RAG_EMBEDDING_API_KEY` | `--embedding-api-key` | API Key（推荐环境变量） |
+| — | `--embedding-timeout` | 超时秒数，默认 30 |
+| — | `--embedding-batch-size` | 批大小，默认 64 |
+| — | `--embedding-retries` | 瞬态错误重试次数，默认 2 |
+
+```bash
+export MILVUS_RAG_EMBEDDING_BASE_URL=https://api.example.com/v1
+export MILVUS_RAG_EMBEDDING_MODEL=bge-m3
+export MILVUS_RAG_EMBEDDING_API_KEY='<key>'
+poetry run milvus-rag ingest my_docs.jsonl --embed-dim 1024
+```
+
+> 适配层已通过假 transport 单测（批处理、排序、归一化、瞬态重试退避、4xx 不重试、响应校验），CI 未连接真实 embedding 服务；上线前需做真实 endpoint 联调、模型版本治理与重建评测。
 
 ### 可选：接入 Rerank
 
@@ -157,7 +180,7 @@ JSONL 每行一个文档对象，`doc_id` 与 `text` 必填，`title`、`domain`
 
 > 严格的生产环境对标评估、阻断项与验收门禁见 [`docs/production-readiness.md`](docs/production-readiness.md)：当前为 POC 级（23.5/100），不具备生产上线条件。阶段 0 的真实 Milvus 基线与压测记录见 [`docs/phase0-baseline.md`](docs/phase0-baseline.md)。
 
-- `HashingEmbedder` 是离线占位实现，用于让 CI 和演示无外部模型依赖；生产环境应替换为 BGE / sentence-transformers / 托管 Embedding API，并保持与集合 `embed_dim` 一致后重新 ingest。
+- `HashingEmbedder` 是离线占位实现，用于让 CI 和演示无外部模型依赖；已提供 `OpenAICompatibleEmbedder` 适配层，但 CI 只做了假 transport 单测，生产环境需配置真实 BGE/托管 Embedding API、验证 `--embed-dim` 与模型维度一致后重新 ingest，并补充模型版本/重建流程。
 - `ExtractiveGenerator` 是离线抽取式回退，当前用问题与句子的词重叠阈值（默认 0.2）触发拒答，仅能作为启发式兜底；生产环境应使用 `OpenAICompatibleGenerator` 或实现 `rag.Generator` 协议并注入 `RAGService`。`OpenAICompatibleGenerator` 已通过假 transport 单测，但 CI 未连接真实 LLM 服务，上线前需做真实 endpoint 联调与评测。
 - `MilvusBackend` 已实现真实 dense + BM25 稀疏检索与标量过滤；新集合默认启用 BM25 与 RRF `hybrid`。Rerank 已提供可注入的 `Reranker` 协议与 `HTTPReranker` 适配层，但默认关闭且尚未用真实 rerank endpoint 验证；无过滤场景下 BM25 跨域关键词噪声仍需通过元数据过滤与真实 rerank 校准解决。
 - `ingest` 现在会先写入新 chunk，再按 `doc_id` 查询并删除旧 chunk id 中不再出现的过期 chunk；仍缺文档版本、内容哈希、原子切换与回滚能力，生产环境需补齐。
