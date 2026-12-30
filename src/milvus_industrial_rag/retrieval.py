@@ -75,6 +75,7 @@ class HybridRetriever:
         effective_mode = mode or self.config.mode
         if effective_mode not in VALID_MODES:
             raise ValueError(f"unsupported retrieval mode: {effective_mode!r}")
+        self.backend.ensure_ready()
         candidates = max(self.config.candidate_k, limit)
 
         dense_hits: list[SearchHit] = []

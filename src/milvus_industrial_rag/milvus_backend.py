@@ -15,6 +15,7 @@ from .schema import (
     ALLOWED_FILTER_FIELDS,
     DTYPE_FLOAT_VECTOR,
     DTYPE_INT64,
+    DTYPE_SPARSE_FLOAT_VECTOR,
     DTYPE_VARCHAR,
     collection_fields,
 )
@@ -59,6 +60,7 @@ def _milvus_datatype(dtype_name: str) -> Any:
         DTYPE_VARCHAR: DataType.VARCHAR,
         DTYPE_INT64: DataType.INT64,
         DTYPE_FLOAT_VECTOR: DataType.FLOAT_VECTOR,
+        DTYPE_SPARSE_FLOAT_VECTOR: DataType.SPARSE_FLOAT_VECTOR,
     }
     if dtype_name not in mapping:
         raise ValueError(f"unsupported Milvus field dtype: {dtype_name!r}")
@@ -77,6 +79,7 @@ class MilvusBackend:
         username: str | None = None,
         password: str | None = None,
         database: str = "default",
+        analyzer_type: str | None = None,
         client: Any | None = None,
         datatype_resolver: Callable[[str], Any] | None = None,
     ) -> None:
@@ -95,14 +98,24 @@ class MilvusBackend:
         if bool(self._username) != bool(self._password):
             raise ValueError("username and password must be provided together")
         self.database = database or ""
+        self.analyzer_type = (analyzer_type or "").strip() or None
         self._client = client
         self._datatype_resolver = datatype_resolver or _milvus_datatype
         self._ready = False
+        self._lexical_enabled = False
+
+    def _effective_analyzer_type(self) -> str:
+        if self.analyzer_type:
+            return self.analyzer_type
+        # Milvus standalone 3.x accepts the "chinese" analyzer name, while
+        # Milvus Lite exposes the same Chinese analyzer as "jieba".
+        return "jieba" if "://" not in self.uri else "chinese"
 
     @property
     def supports_lexical(self) -> bool:
-        # Scalar-filtered dense retrieval only; hybrid mode falls back to dense.
-        return False
+        if not self._ready:
+            self.ensure_ready()
+        return self._lexical_enabled
 
     def _connection_kwargs(self) -> dict[str, Any]:
         kwargs: dict[str, Any] = {"uri": self.uri}
@@ -144,12 +157,32 @@ class MilvusBackend:
                     field_kwargs["max_length"] = spec.max_length
                 if spec.dim is not None:
                     field_kwargs["dim"] = spec.dim
+                if spec.name == "text":
+                    field_kwargs["enable_analyzer"] = True
+                    field_kwargs["analyzer_params"] = {"type": self._effective_analyzer_type()}
                 schema.add_field(**field_kwargs)
+            try:
+                from pymilvus import Function, FunctionType
+            except ImportError as exc:  # pragma: no cover - pymilvus checked above
+                raise RuntimeError("pymilvus is required for BM25 schema functions") from exc
+            schema.add_function(
+                Function(
+                    name="bm25",
+                    function_type=FunctionType.BM25,
+                    input_field_names=["text"],
+                    output_field_names=["sparse_vector"],
+                )
+            )
             index_params = client.prepare_index_params()
             index_params.add_index(
                 field_name="dense_vector",
                 index_type="AUTOINDEX",
                 metric_type="COSINE",
+            )
+            index_params.add_index(
+                field_name="sparse_vector",
+                index_type="SPARSE_INVERTED_INDEX",
+                metric_type="BM25",
             )
             client.create_collection(
                 collection_name=self.collection_name,
@@ -157,6 +190,16 @@ class MilvusBackend:
                 index_params=index_params,
                 consistency_level="Strong",
             )
+            self._lexical_enabled = True
+        else:
+            description = client.describe_collection(self.collection_name)
+            fields = description.get("fields", []) if isinstance(description, dict) else []
+            field_names = {
+                str(field.get("name")) for field in fields if isinstance(field, dict)
+            }
+            # Legacy collections created before BM25 support only have dense_vector;
+            # they keep working with dense retrieval until rebuilt/re-ingested.
+            self._lexical_enabled = "sparse_vector" in field_names
         # Collections may be released after a Milvus restart or between
         # processes (Milvus Lite opens a fresh connection per CLI invocation).
         client.load_collection(collection_name=self.collection_name)
@@ -286,12 +329,51 @@ class MilvusBackend:
         top_k: int,
         filters: Mapping[str, str] | None = None,
     ) -> list[SearchHit]:
-        raise NotImplementedError(
-            "MilvusBackend provides dense retrieval only; hybrid mode falls back to dense"
-        )
+        if top_k <= 0 or not query.strip():
+            return []
+        self.ensure_ready()
+        if not self._lexical_enabled:
+            raise NotImplementedError(
+                "collection has no sparse_vector BM25 field; rebuild/ingest into a new "
+                "collection to enable lexical search"
+            )
+        client = self._connection()
+        expression = build_filter_expression(filters)
+        search_kwargs: dict[str, Any] = {
+            "collection_name": self.collection_name,
+            "data": [query],
+            "anns_field": "sparse_vector",
+            "limit": top_k,
+            "output_fields": ["chunk_id", "doc_id", "title", "source", "domain", "text"],
+            "search_params": {"metric_type": "BM25"},
+            "consistency_level": "Strong",
+        }
+        if expression:
+            search_kwargs["filter"] = expression
+        raw_results = client.search(**search_kwargs)
+        rows = raw_results[0] if raw_results else []
+        hits: list[SearchHit] = []
+        for row in rows:
+            entity = row.get("entity") if isinstance(row.get("entity"), dict) else {}
+            chunk_id = str(entity.get("chunk_id") or row.get("id") or "")
+            if not chunk_id:
+                continue
+            hits.append(
+                SearchHit(
+                    chunk_id=chunk_id,
+                    doc_id=str(entity.get("doc_id", "")),
+                    title=str(entity.get("title", "")),
+                    source=str(entity.get("source", "")),
+                    domain=str(entity.get("domain", "")),
+                    text=str(entity.get("text", "")),
+                    score=float(row.get("distance", 0.0)),
+                )
+            )
+        return hits
 
     def clear(self) -> None:
         client = self._connection()
         if client.has_collection(self.collection_name):
             client.drop_collection(self.collection_name)
         self._ready = False
+        self._lexical_enabled = False

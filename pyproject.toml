@@ -18,7 +18,7 @@ dependencies = []
 
 [project.optional-dependencies]
 milvus = ["pymilvus==3.0.7", "numpy==2.4.6"]
-milvus-lite = ["pymilvus==3.0.7", "milvus-lite==3.2.2", "numpy==2.4.6"]
+milvus-lite = ["pymilvus==3.0.7", "milvus-lite==3.2.2", "numpy==2.4.6", "jieba==0.42.1"]
 
 [project.scripts]
 milvus-rag = "milvus_industrial_rag.cli:main"

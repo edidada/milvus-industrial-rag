@@ -25,7 +25,7 @@ Chunk ──► embedding.py（HashingEmbedder，纯标准库、确定性）
 ingest.py ──► milvus_backend.py（MilvusClient：建集合/索引、load、upsert、search、标量过滤）
    │
    ▼
-retrieval.py（HybridRetriever，Milvus 后端当前为稠密向量检索）──► rag.py（RAGService + 可插拔 Generator）
+retrieval.py（HybridRetriever：dense / BM25 lexical / RRF hybrid）──► rag.py（RAGService + 可插拔 Generator）
    │
    ├── evaluation.py（golden QA 评测：recall@k / MRR / nDCG / 引用命中 / 拒答）
    ├── benchmark.py（独立压测集合：写入吞吐 + 并发检索 p50/p95/p99）
@@ -39,11 +39,11 @@ cli.py（milvus-rag demo / search / ask / ingest / eval / benchmark，全部直�
 | `models.py` | `Document`、`Chunk`、`SearchHit`、`Answer` 数据模型 |
 | `chunking.py` | 段落感知切分，超长段落按 `chunk_size` / `overlap` 滑窗；`chunk_id = doc_id#seq` 保证幂等 |
 | `embedding.py` | 中英文混合分词（CJK bigram + 英文/数字词）与哈希向量，L2 归一化 |
-| `schema.py` | Milvus 集合字段定义（`chunk_id` 主键、`doc_id`/`domain`/`source` 标量过滤字段、`dense_vector`）与过滤字段白名单 |
+| `schema.py` | Milvus 集合字段定义（`chunk_id` 主键、`doc_id`/`domain`/`source` 标量过滤字段、`dense_vector`、`sparse_vector`）与过滤字段白名单 |
 | `backend.py` | `VectorBackend` 协议与过滤参数校验（不再包含内存后端） |
-| `milvus_backend.py` | `MilvusBackend`：用户名/密码/数据库/Token/TLS 地址连接参数，延迟导入 `pymilvus`；`ensure_ready` 建 schema、`AUTOINDEX`+`COSINE` 索引并 `load_collection`；`upsert`、`dense_search`、`count`、`clear`；过滤表达式白名单且转义 |
-| `retrieval.py` | `HybridRetriever` 与 `fuse_rrf`：Milvus 后端当前只提供稠密检索，`hybrid` 自动降级为 dense，`lexical` 会明确报错 |
-| `rag.py` | `RAGService`：检索 → 生成；`ExtractiveGenerator` 离线抽取回答并附 `[n]` 引用，词重叠低于阈值时拒答；`OpenAICompatibleGenerator` 对接 `/chat/completions` 并注入 grounding prompt |
+| `milvus_backend.py` | `MilvusBackend`：用户名/密码/数据库/Token/TLS 地址连接参数，延迟导入 `pymilvus`；`ensure_ready` 建 schema（含 `text` analyzer 与 Milvus `FunctionType.BM25` 稀疏字段）、`AUTOINDEX`+`COSINE` 稠密索引、`SPARSE_INVERTED_INDEX`+`BM25` 稀疏索引并 `load_collection`；`upsert`、`dense_search`、`lexical_search`、`count`、`clear`；过滤表达式白名单且转义 |
+| `retrieval.py` | `HybridRetriever` 与 `fuse_rrf`：支持 dense、真 BM25 lexical、dense+BM25 RRF 混合（`hybrid` 优先真实混合，旧 schema 集合自动降级 dense） |
+| `rag.py` | `RAGService`：检索 → 生成；`ExtractiveGenerator` 离线抽取回答并附 `[n]` 引用（按名次先验排序证据），词重叠低于阈值时拒答；`OpenAICompatibleGenerator` 对接 `/chat/completions` 并注入 grounding prompt |
 | `ingest.py` | 批量摄取管道，校验批次内重复 `doc_id` 与参数；写入新 chunk 后清理同 `doc_id` 的过期旧 chunk |
 | `dataset.py` | 读取包内示例数据 `data/industrial_docs.jsonl` 或外部 JSONL |
 | `evaluation.py` | 读取 `data/golden_qa.jsonl`，计算文档级 recall@k / hit_rate@k / MRR@k / nDCG@k、关键词命中、引用支持精确率与拒答率 |
@@ -63,6 +63,7 @@ cli.py（milvus-rag demo / search / ask / ingest / eval / benchmark，全部直�
 | Token（可选） | `MILVUS_RAG_TOKEN` | `--token` | 与用户名密码二选一，提供 Token 时优先使用 Token |
 | Collection | — | `--collection` | 默认 `industrial_kb` |
 | 向量维度 | — | `--embed-dim` | 默认 `256`，需与集合一致 |
+| BM25 分析器 | `MILVUS_RAG_ANALYZER_TYPE` | `--analyzer-type` | 不填时自动选择：standalone 用 `chinese`，Milvus Lite 用 `jieba`（Lite 依赖 `jieba==0.42.1`） |
 
 > 环境变量统一用 `MILVUS_RAG_` 前缀：`pymilvus` 自身在 import 时会读取 `MILVUS_URI` 并按远程 URL 解析，若直接设置 `MILVUS_URI=/path/milvus.db` 用于 Milvus Lite 会在导入阶段报 `Illegal uri`。
 
@@ -115,7 +116,7 @@ JSONL 每行一个文档对象，`doc_id` 与 `text` 必填，`title`、`domain`
 {"doc_id": "coal_001", "title": "综采工作面作业规程", "domain": "coal_mine", "source": "煤矿作业规程", "text": "当瓦斯浓度达到1.0%时，必须停止工作、撤出人员并切断电源。"}
 ```
 
-集合字段：`chunk_id`(VARCHAR, 主键)、`doc_id`、`title`、`source`、`domain`、`seq`(INT64)、`text`、`dense_vector`(FLOAT_VECTOR, dim = `--embed-dim`)；`dense_vector` 建立 `AUTOINDEX`、`COSINE` 度量索引。新建集合使用 `consistency_level="Strong"`，且 search/query 请求也带 `Strong` 一致性，保证写入后立即能检索到（避免 Flush/最终一致导致 demo 刚 ingest 完查不到）。仅允许 `doc_id`、`domain`、`source` 参与标量过滤，过滤值中的引号/反斜杠/换行会被拒绝，避免表达式注入。集合已存在但处于 released 状态时会自动 `load_collection`。
+集合字段：`chunk_id`(VARCHAR, 主键)、`doc_id`、`title`、`source`、`domain`、`seq`(INT64)、`text`、`dense_vector`(FLOAT_VECTOR, dim = `--embed-dim`)、`sparse_vector`(SPARSE_FLOAT_VECTOR，由 Milvus BM25 Function 根据 `text` 自动生成)；`dense_vector` 建立 `AUTOINDEX` + `COSINE` 索引，`sparse_vector` 建立 `SPARSE_INVERTED_INDEX` + `BM25` 索引。`text` 字段启用分词器（standalone 为 `chinese`，Milvus Lite 为 `jieba`）。新建集合使用 `consistency_level="Strong"`，且 search/query 请求也带 `Strong` 一致性，保证写入后立即能检索到（避免 Flush/最终一致导致 demo 刚 ingest 完查不到）。仅允许 `doc_id`、`domain`、`source` 参与标量过滤，过滤值中的引号/反斜杠/换行会被拒绝，避免表达式注入。集合已存在但处于 released 状态时会自动 `load_collection`；旧版只有 `dense_vector` 的集合不会原地迁移，`supports_lexical` 自动为 False 并继续走 dense 降级，需要重建集合后重新 ingest 才能启用 BM25。
 
 ## GitHub Actions（CI）
 
@@ -136,5 +137,5 @@ JSONL 每行一个文档对象，`doc_id` 与 `text` 必填，`title`、`domain`
 
 - `HashingEmbedder` 是离线占位实现，用于让 CI 和演示无外部模型依赖；生产环境应替换为 BGE / sentence-transformers / 托管 Embedding API，并保持与集合 `embed_dim` 一致后重新 ingest。
 - `ExtractiveGenerator` 是离线抽取式回退，当前用问题与句子的词重叠阈值（默认 0.2）触发拒答，仅能作为启发式兜底；生产环境应使用 `OpenAICompatibleGenerator` 或实现 `rag.Generator` 协议并注入 `RAGService`。`OpenAICompatibleGenerator` 已通过假 transport 单测，但 CI 未连接真实 LLM 服务，上线前需做真实 endpoint 联调与评测。
-- `MilvusBackend` 当前仅实现稠密向量检索 + 标量过滤；`hybrid` 模式在 Milvus 后端自动降级为 dense（`lexical` 模式会明确报错）。
+- `MilvusBackend` 已实现真实 dense + BM25 稀疏检索与标量过滤；新集合默认启用 BM25 与 RRF `hybrid`。Rerank（cross-encoder/托管 rerank 或相关性阈值校准）仍未落地，当前 `hybrid` 为 dense + BM25 RRF，无过滤场景可能引入跨域关键词噪声，需配合 `domain` 等元数据过滤使用。
 - `ingest` 现在会先写入新 chunk，再按 `doc_id` 查询并删除旧 chunk id 中不再出现的过期 chunk；仍缺文档版本、内容哈希、原子切换与回滚能力，生产环境需补齐。

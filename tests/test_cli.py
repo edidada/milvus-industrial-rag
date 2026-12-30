@@ -122,11 +122,16 @@ def test_empty_query_returns_zero_hits(monkeypatch, tmp_path, capsys) -> None:
     assert "检索到 0 条结果" in captured.out
 
 
-def test_lexical_mode_reports_unsupported_on_milvus_backend(monkeypatch, tmp_path, capsys) -> None:
+def test_lexical_mode_uses_bm25_on_milvus_backend(monkeypatch, tmp_path, capsys) -> None:
     _use_milvus_lite(monkeypatch, tmp_path)
-    assert main(["search", "瓦斯", "--mode", "lexical"]) == 2
+    assert main(["demo"]) == 0
+    capsys.readouterr()
+    assert main(
+        ["search", "瓦斯浓度超限撤出人员", "--mode", "lexical", "--top-k", "2"]
+    ) == 0
     captured = capsys.readouterr()
-    assert "lexical" in captured.err.lower()
+    assert "检索到" in captured.out
+    assert "coal_001" in captured.out
 
 
 def test_invalid_combinations_report_errors(monkeypatch, tmp_path, capsys) -> None:

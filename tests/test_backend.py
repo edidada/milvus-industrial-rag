@@ -29,11 +29,18 @@ def test_dense_search_applies_metadata_filters(populated_backend) -> None:
     assert backend.dense_search(query, top_k=3, filters={"doc_id": "missing"}) == []
 
 
-def test_milvus_backend_is_dense_only(populated_backend) -> None:
+def test_milvus_backend_supports_bm25_lexical_search(populated_backend) -> None:
     backend, _ = populated_backend
-    assert backend.supports_lexical is False
-    with pytest.raises(NotImplementedError):
-        backend.lexical_search("瓦斯", top_k=3)
+    assert backend.supports_lexical is True
+    hits = backend.lexical_search("瓦斯浓度超限撤出人员", top_k=3)
+    assert hits
+    assert hits[0].doc_id == "coal_1"
+    assert hits[0].chunk_id.startswith("coal_1#")
+    filtered = backend.lexical_search(
+        "主变压器油温", top_k=3, filters={"domain": "power_grid"}
+    )
+    assert {hit.doc_id for hit in filtered} == {"grid_1"}
+    assert backend.lexical_search("瓦斯", top_k=0) == []
 
 
 def test_filters_validation() -> None:

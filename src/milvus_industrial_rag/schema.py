@@ -11,6 +11,7 @@ ALLOWED_FILTER_FIELDS: tuple[str, ...] = ("doc_id", "domain", "source")
 DTYPE_VARCHAR = "varchar"
 DTYPE_INT64 = "int64"
 DTYPE_FLOAT_VECTOR = "float_vector"
+DTYPE_SPARSE_FLOAT_VECTOR = "sparse_float_vector"
 
 MAX_TEXT_LENGTH = 65535
 
@@ -37,4 +38,5 @@ def collection_fields(dim: int) -> tuple[FieldSpec, ...]:
         FieldSpec("seq", DTYPE_INT64),
         FieldSpec("text", DTYPE_VARCHAR, max_length=MAX_TEXT_LENGTH),
         FieldSpec("dense_vector", DTYPE_FLOAT_VECTOR, dim=dim),
+        FieldSpec("sparse_vector", DTYPE_SPARSE_FLOAT_VECTOR),
     )

@@ -62,8 +62,9 @@ def test_hybrid_retriever_uses_milvus_dense_results(populated_backend) -> None:
     dense_hits = retriever.retrieve("主变压器油温", mode="dense")
     assert dense_hits
     assert dense_hits[0].doc_id == "grid_1"
-    with pytest.raises(RuntimeError):
-        retriever.retrieve("主变压器油温", mode="lexical")
+    lexical_hits = retriever.retrieve("主变压器油温", mode="lexical")
+    assert lexical_hits
+    assert lexical_hits[0].doc_id == "grid_1"
 
 
 def test_hybrid_retriever_respects_filters_and_top_k(populated_backend) -> None:

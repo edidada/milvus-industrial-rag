@@ -18,7 +18,7 @@
 | G. 可靠性与容灾 | 5% | 1.0 | 无重试/超时/熔断/健康检查/备份恢复演练 |
 | H. 安全合规与权限 | 10% | 1.5 | 已做凭据外置与过滤白名单，但无租户/文档 ACL、审计与限流 |
 | I. 可观测性与运维 | 5% | 0.0 | 无结构化日志、指标、链路追踪与告警 |
-| J. 工程化与发布 | 5% | 2.5 | 55 项测试 + CI + Poetry 打包；缺锁文件、静态检查、覆盖率门禁、standalone E2E |
+| J. 工程化与发布 | 5% | 2.5 | 71 项测试 + CI + Poetry 打包；缺锁文件、静态检查、覆盖率门禁、standalone E2E |
 | **加权总分** | **100%** | **1.18 / 5** | **23.5 / 100（POC 级）** |
 
 等级定义：0–30 POC；30–60 试点；60–80 有条件生产；≥80 生产级；≥90 行业严格对标级。
@@ -27,9 +27,10 @@
 
 ### A. 检索质量与评测闭环（P0）
 
-现状证据：
-- `src/milvus_industrial_rag/retrieval.py` 定义了 `dense/lexical/hybrid` 与 RRF，但 `MilvusBackend.supports_lexical=False`，真实 Milvus 下 `hybrid` 自动退化为纯 dense，`lexical` 直接报错。
-- 仓库没有任何 golden QA 集、检索评测脚本或 CI 质量门禁；无法回答 recall@k、MRR/nDCG、引用准确率、拒答率、幻觉率。
+现状证据（阶段 0/1 部分已推进，评分未上调）：
+- 已落地 golden QA 23 条、`milvus-rag eval`、`milvus-rag benchmark` 与 CI 评测步骤；真实 Milvus 基线见 `phase0-baseline.md`。
+- 已打通真实 Milvus 3.0.8 的 BM25 稀疏检索：新集合 schema 含 `text` analyzer、`FunctionType.BM25` 与 `sparse_vector`（`SPARSE_INVERTED_INDEX`/BM25），`lexical` 与 `hybrid`（dense + BM25 + RRF）不再退化；旧 schema 集合自动降级 dense。
+- 仍缺：cross-encoder/托管 Rerank 与相关性阈值；无过滤场景下 BM25 跨域噪声使 hybrid 引用精确率低于 dense（0.8158 vs 0.8684）；无查询改写、同义词/缩略语词典、多轮指代消解；golden set 仅 23 条且语料仅 8 篇，不能代表生产分布。
 - 8 篇示例文档与 3 个 demo 问题只能验证链路连通，不能代表生产分布。
 
 生产要求：
@@ -126,7 +127,7 @@
 ### J. 工程化与发布（P1）
 
 现状证据：
-- 正向：Poetry PEP 621 打包、wheel/sdist 构建、55 项 pytest、GitHub Actions、Milvus Lite 真实引擎测试、CLI demo。
+- 正向：Poetry PEP 621 打包、wheel/sdist 构建、71 项 pytest、GitHub Actions、Milvus Lite 真实引擎测试、CLI demo。
 - 缺口：无 `poetry.lock`；无 ruff/mypy 等静态检查；无覆盖率门禁；无 standalone Milvus 集成测试与 nightly 压测；无依赖安全扫描；无版本发布/变更记录规范。
 
 生产要求：
@@ -138,7 +139,7 @@
 1. 生产级 embedding 替换 `HashingEmbedder`，建立模型/维度/版本治理与重建流程。
 2. 建立 golden QA 评测集与 CI 质量门禁：recall@k、nDCG、answer correctness、citation precision、faithfulness、拒答率。
 3. 接入真实 LLM 生成与逐句引用校验；无证据拒答；冲突处理。
-4. 打通真实 Milvus 的 BM25/稀疏 + 稠密混合检索与 Rerank，不再让 `hybrid` 静默退化为 dense。
+4. 打通真实 Milvus 的 BM25/稀疏 + 稠密混合检索（已完成，旧 schema 需重建）与 Rerank（未完成，当前仅 RRF，缺相关性阈值校准）。
 5. 文档生命周期：版本、内容哈希、旧 chunk 清理、重建与回滚。
 6. 租户/部门/文档级 ACL 强制过滤 + 审计日志 + 越权泄露零通过测试。
 7. 性能与容量压测报告：明确索引、一致性级别、分区/副本方案与 p95/p99、QPS 达标证据。
@@ -205,4 +206,5 @@
 - 数据生命周期部分：`Ingestor` 已实现写入新 chunk 后按 `doc_id` 删除过期旧 chunk，真实 Milvus 临时集合验证通过（4 chunk → 1 chunk，清理 3 条）；文档版本/内容哈希/原子切换/回滚仍待补。
 - 拒答兜底：`ExtractiveGenerator` 增加问题-句子词重叠门控（默认 0.2），真实 Milvus golden QA 的不可回答拒答率由 0% 升至 100%；该门控是启发式，不替代生产 LLM grounding。
 - LLM 接入骨架：新增 `OpenAICompatibleGenerator`（OpenAI 兼容 `/chat/completions`、grounding prompt、无证据拒答约束、引用编号要求）及 CLI/env 配置；假 transport 单测通过，尚未用真实 LLM endpoint 联调/评测。
-- 以上进展不改变本报告总评分：向量模型、混合检索/Rerank、ACL/审计、可观测性、规模化压测等 P0 仍未关闭。
+- 真实 BM25 混合检索：`MilvusBackend` 新建集合带 `FunctionType.BM25` + `SPARSE_FLOAT_VECTOR`，`lexical_search` 与 RRF `hybrid` 在真实 Milvus 3.0.8 跑通；真实评测带过滤 hybrid 与 dense 持平（citation 0.9737），无过滤 hybrid citation 0.8158 低于 dense 0.8684，暴露 BM25 跨域噪声与缺 Rerank 问题；抽取式生成器改为名次先验排序以消除 RRF 分数量级差异。全量测试 71 项通过，CI 与本地 Milvus Lite/standalone 均验证。
+- 以上进展不改变本报告总评分：向量模型、Rerank、ACL/审计、可观测性、规模化压测等 P0 仍未关闭。

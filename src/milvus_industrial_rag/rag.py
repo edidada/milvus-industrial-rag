@@ -14,6 +14,10 @@ from .models import Answer, SearchHit
 from .retrieval import HybridRetriever
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[。！？；!?;])|\n+")
+# Rank prior used by the extractive fallback so dense cosine scores and
+# RRF-fused hybrid scores (which have very different magnitudes) rank
+# evidence consistently. The top hit gets 0.2, second 0.1, third 0.067, ...
+_RANK_PRIOR = 0.2
 NO_EVIDENCE_ANSWER = "未在知识库中检索到与问题相关的资料，请补充文档或调整问题描述。"
 
 _LLM_SYSTEM_PROMPT = (
@@ -68,7 +72,7 @@ class ExtractiveGenerator:
         for index, hit in enumerate(contexts):
             for sentence in split_sentences(hit.text):
                 overlap = _term_overlap(question, sentence)
-                relevance = overlap + hit.score
+                relevance = overlap + _RANK_PRIOR / (index + 1)
                 candidates.append((relevance, overlap, index, sentence))
         if not candidates:
             return "检索到相关文档，但文档内容为空。"

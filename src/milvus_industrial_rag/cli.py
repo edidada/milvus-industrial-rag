@@ -63,6 +63,11 @@ def _add_milvus_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--token", default=_env("MILVUS_RAG_TOKEN"), help="Milvus API token（与用户名密码二选一）")
     parser.add_argument("--collection", default=DEFAULT_COLLECTION, help="集合名称")
     parser.add_argument("--embed-dim", type=int, default=DEFAULT_EMBED_DIM, help="向量维度")
+    parser.add_argument(
+        "--analyzer-type",
+        default=_env("MILVUS_RAG_ANALYZER_TYPE") or None,
+        help="BM25 文本分析器类型；默认 standalone 用 chinese、Milvus Lite 用 jieba",
+    )
 
 
 def _add_llm_args(parser: argparse.ArgumentParser) -> None:
@@ -181,6 +186,7 @@ def _make_backend(args: argparse.Namespace) -> MilvusBackend:
         username=args.user or None,
         password=args.password or None,
         database=args.database,
+        analyzer_type=getattr(args, "analyzer_type", None),
     )
 
 
