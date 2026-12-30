@@ -86,12 +86,13 @@ poetry run milvus-rag benchmark --chunks 2000 --queries 200 --concurrency 8 \
 - 数据生命周期：`MilvusBackend.chunk_ids_for_doc / delete_by_ids` + `Ingestor` 写入新 chunk 后清理同一 `doc_id` 的过期旧 chunk。已在真实 Milvus 上用临时集合验证：长文档 4 chunk 更新为短文档 1 chunk 后，`stale_removed=3`、最终集合仅剩 1 条；临时集合已删除。全量测试 68 项通过。
 - 生成与拒答：`ExtractiveGenerator` 增加词重叠拒答门控（默认 0.2）并改为按命中名次先验排序证据句；新增 `OpenAICompatibleGenerator`，通过 stdlib HTTP 调 OpenAI 兼容 `/chat/completions`，system prompt 要求仅依据资料、无证据拒答、逐句 `[n]` 引用；CLI 支持 `--llm-base-url/--llm-model/--llm-api-key/--llm-timeout` 或 `MILVUS_RAG_LLM_*` 环境变量；已通过假 transport 单测，尚未连接真实 LLM endpoint 做端到端与评测。
 - 真实 BM25 混合检索：`schema.py` 新增 `sparse_vector`，`MilvusBackend` 建集合时添加 `text` analyzer、Milvus `FunctionType.BM25` 与 `SPARSE_INVERTED_INDEX/BM25` 索引；实现 `lexical_search`（BM25 + 标量过滤 + Strong 一致性）；`hybrid` 现在执行 dense + BM25 双路检索并 RRF 融合。旧 schema 集合自动降级 dense 并给出 `NotImplementedError` 提示。CI 的 `milvus-lite` extra 新增 `jieba==0.42.1`，本地 WSL 与真实 Milvus 验证通过，全量测试 71 项通过。
+- Rerank 适配层：新增 `rerank.py`（`Reranker` 协议 + `HTTPReranker`，兼容 `/rerank` 请求格式，默认 fail-open、支持 strict，校验 malformed response），`HybridRetriever` 支持召回后重排，CLI 增加 `--rerank-base-url/--rerank-model/--rerank-api-key/--rerank-timeout/--rerank-strict` 与 `MILVUS_RAG_RERANK_*`；eval 报告记录 `rerank_model`。假 transport 单测覆盖请求、重排、异常回退与参数校验；尚未连接真实 rerank endpoint，不能计入生产质量达标。
 
 ## 4. 仍未关闭的 P0 阻断项
 
 - 生产级 embedding 替换 `HashingEmbedder`，模型版本与重建流程。
 - 真实 LLM 端到端联调、无证据拒答质量评测与逐句引用校验（当前只有抽取式启发式拒答与假 transport 单测）。
-- 真实 Milvus 混合检索中的 Rerank 仍未落地；当前 BM25 + dense + RRF 已打通，但无过滤时 BM25 跨域噪声会拉低引用精确率，尚无 cross-encoder/托管 rerank 与相关性阈值校准，也无查询改写与同义词词典。
+- Rerank 只有 `HTTPReranker` 适配层与假 transport 单测，未连接真实 cross-encoder/托管 rerank 服务，未用真实 golden QA 做 rerank 前后对比；默认不启用。当前 BM25 + dense + RRF 在无过滤场景仍存在跨域噪声导致引用精确率下降（0.8158 vs dense 0.8684），相关性阈值校准、查询改写与同义词词典也未实现。
 - 文档版本、内容哈希、原子切换与回滚（已能清理旧 chunk，但尚非原子发布）。
 - 租户/文档 ACL、审计日志、限流。
 - 结构化日志、指标、链路追踪与告警。

@@ -30,7 +30,8 @@
 现状证据（阶段 0/1 部分已推进，评分未上调）：
 - 已落地 golden QA 23 条、`milvus-rag eval`、`milvus-rag benchmark` 与 CI 评测步骤；真实 Milvus 基线见 `phase0-baseline.md`。
 - 已打通真实 Milvus 3.0.8 的 BM25 稀疏检索：新集合 schema 含 `text` analyzer、`FunctionType.BM25` 与 `sparse_vector`（`SPARSE_INVERTED_INDEX`/BM25），`lexical` 与 `hybrid`（dense + BM25 + RRF）不再退化；旧 schema 集合自动降级 dense。
-- 仍缺：cross-encoder/托管 Rerank 与相关性阈值；无过滤场景下 BM25 跨域噪声使 hybrid 引用精确率低于 dense（0.8158 vs 0.8684）；无查询改写、同义词/缩略语词典、多轮指代消解；golden set 仅 23 条且语料仅 8 篇，不能代表生产分布。
+- 已新增 `Reranker` 协议与 `HTTPReranker` 适配层（Cohere/Jina/vLLM `/rerank` 兼容，fail-open 默认、strict 可选，malformed response 校验），`HybridRetriever` 支持候选集重排，CLI/eval 已接入；仅有假 transport 单测，尚未用真实 rerank endpoint 与 golden QA 验证。
+- 仍缺：真实 cross-encoder/托管 Rerank 联调与相关性阈值校准；无过滤场景下 BM25 跨域噪声使 hybrid 引用精确率低于 dense（0.8158 vs 0.8684）；无查询改写、同义词/缩略语词典、多轮指代消解；golden set 仅 23 条且语料仅 8 篇，不能代表生产分布。
 - 8 篇示例文档与 3 个 demo 问题只能验证链路连通，不能代表生产分布。
 
 生产要求：
@@ -139,7 +140,7 @@
 1. 生产级 embedding 替换 `HashingEmbedder`，建立模型/维度/版本治理与重建流程。
 2. 建立 golden QA 评测集与 CI 质量门禁：recall@k、nDCG、answer correctness、citation precision、faithfulness、拒答率。
 3. 接入真实 LLM 生成与逐句引用校验；无证据拒答；冲突处理。
-4. 打通真实 Milvus 的 BM25/稀疏 + 稠密混合检索（已完成，旧 schema 需重建）与 Rerank（未完成，当前仅 RRF，缺相关性阈值校准）。
+4. 打通真实 Milvus 的 BM25/稀疏 + 稠密混合检索（已完成，旧 schema 需重建）与真实 Rerank 联调（适配层已实现，真实 endpoint 与 golden QA 前后对比未完成，缺少相关性阈值校准）。
 5. 文档生命周期：版本、内容哈希、旧 chunk 清理、重建与回滚。
 6. 租户/部门/文档级 ACL 强制过滤 + 审计日志 + 越权泄露零通过测试。
 7. 性能与容量压测报告：明确索引、一致性级别、分区/副本方案与 p95/p99、QPS 达标证据。
@@ -207,4 +208,5 @@
 - 拒答兜底：`ExtractiveGenerator` 增加问题-句子词重叠门控（默认 0.2），真实 Milvus golden QA 的不可回答拒答率由 0% 升至 100%；该门控是启发式，不替代生产 LLM grounding。
 - LLM 接入骨架：新增 `OpenAICompatibleGenerator`（OpenAI 兼容 `/chat/completions`、grounding prompt、无证据拒答约束、引用编号要求）及 CLI/env 配置；假 transport 单测通过，尚未用真实 LLM endpoint 联调/评测。
 - 真实 BM25 混合检索：`MilvusBackend` 新建集合带 `FunctionType.BM25` + `SPARSE_FLOAT_VECTOR`，`lexical_search` 与 RRF `hybrid` 在真实 Milvus 3.0.8 跑通；真实评测带过滤 hybrid 与 dense 持平（citation 0.9737），无过滤 hybrid citation 0.8158 低于 dense 0.8684，暴露 BM25 跨域噪声与缺 Rerank 问题；抽取式生成器改为名次先验排序以消除 RRF 分数量级差异。全量测试 71 项通过，CI 与本地 Milvus Lite/standalone 均验证。
-- 以上进展不改变本报告总评分：向量模型、Rerank、ACL/审计、可观测性、规模化压测等 P0 仍未关闭。
+- Rerank 适配层：新增 `HTTPReranker`（`/rerank` 请求与响应解析、fail-open/strict 策略）并接入 `HybridRetriever` 与 CLI/eval；假 transport 单测通过，尚未接入真实 rerank 服务，当前整体仍不满足生产级重排验收。
+- 以上进展不改变本报告总评分：向量模型、真实 Rerank 联调、ACL/审计、可观测性、规模化压测等 P0 仍未关闭。

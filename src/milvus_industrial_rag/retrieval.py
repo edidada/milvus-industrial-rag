@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from .backend import VectorBackend
 from .embedding import HashingEmbedder
 from .models import SearchHit
+from .rerank import Reranker
 
 VALID_MODES = ("dense", "lexical", "hybrid")
 
@@ -56,10 +57,12 @@ class HybridRetriever:
         backend: VectorBackend,
         embedder: HashingEmbedder,
         config: RetrievalConfig | None = None,
+        reranker: Reranker | None = None,
     ) -> None:
         self.backend = backend
         self.embedder = embedder
         self.config = config or RetrievalConfig()
+        self.reranker = reranker
 
     def retrieve(
         self,
@@ -90,9 +93,13 @@ class HybridRetriever:
                 raise RuntimeError("current backend does not support lexical search")
 
         if effective_mode == "dense":
-            return dense_hits[:limit]
-        if effective_mode == "lexical":
-            return lexical_hits[:limit]
-        if not lexical_hits:
-            return dense_hits[:limit]
-        return fuse_rrf([dense_hits, lexical_hits], rrf_k=self.config.rrf_k, limit=limit)
+            ranked = dense_hits
+        elif effective_mode == "lexical":
+            ranked = lexical_hits
+        elif not lexical_hits:
+            ranked = dense_hits
+        else:
+            ranked = fuse_rrf([dense_hits, lexical_hits], rrf_k=self.config.rrf_k, limit=candidates)
+        if self.reranker is not None:
+            return self.reranker.rerank(query, ranked, limit)
+        return ranked[:limit]

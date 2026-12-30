@@ -258,6 +258,7 @@ class EvaluationReport:
     by_domain: dict[str, dict[str, Any]]
     results: tuple[dict[str, Any], ...]
     apply_domain_filter: bool = True
+    rerank_model: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -265,6 +266,7 @@ class EvaluationReport:
                 "top_k": self.top_k,
                 "mode": self.mode,
                 "apply_domain_filter": self.apply_domain_filter,
+                "rerank_model": self.rerank_model,
             },
             "summary": self.summary,
             "by_domain": self.by_domain,
@@ -278,6 +280,7 @@ def evaluate_questions(
     top_k: int = 3,
     mode: str | None = None,
     apply_domain_filter: bool = True,
+    rerank_model: str | None = None,
 ) -> EvaluationReport:
     """Run retrieval + answer generation for every golden question."""
     if top_k <= 0:
@@ -345,4 +348,5 @@ def evaluate_questions(
         by_domain=by_domain,
         results=tuple(records),
         apply_domain_filter=apply_domain_filter,
+        rerank_model=rerank_model,
     )

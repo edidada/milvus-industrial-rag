@@ -30,6 +30,7 @@ from .ingest import Ingestor
 from .milvus_backend import MilvusBackend
 from .models import SearchHit
 from .rag import OpenAICompatibleGenerator, RAGService
+from .rerank import HTTPReranker
 from .retrieval import VALID_MODES, HybridRetriever, RetrievalConfig
 
 DEFAULT_EMBED_DIM = 256
@@ -94,6 +95,51 @@ def _add_llm_args(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_rerank_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--rerank-base-url",
+        default=_env("MILVUS_RAG_RERANK_BASE_URL"),
+        help="Rerank API 基地址（如 https://host/v1），默认读取 MILVUS_RAG_RERANK_BASE_URL",
+    )
+    parser.add_argument(
+        "--rerank-model",
+        default=_env("MILVUS_RAG_RERANK_MODEL"),
+        help="Rerank 模型名，默认读取 MILVUS_RAG_RERANK_MODEL",
+    )
+    parser.add_argument(
+        "--rerank-api-key",
+        default=_env("MILVUS_RAG_RERANK_API_KEY"),
+        help="Rerank API Key，推荐使用环境变量 MILVUS_RAG_RERANK_API_KEY",
+    )
+    parser.add_argument(
+        "--rerank-timeout",
+        type=float,
+        default=15.0,
+        help="Rerank 请求超时秒数",
+    )
+    parser.add_argument(
+        "--rerank-strict",
+        action="store_true",
+        help="Rerank 失败时直接报错；默认 fail-open 回退到检索顺序",
+    )
+
+
+def _make_reranker(args: argparse.Namespace) -> HTTPReranker | None:
+    base_url = (getattr(args, "rerank_base_url", "") or "").strip()
+    model = (getattr(args, "rerank_model", "") or "").strip()
+    if not base_url and not model:
+        return None
+    if not base_url or not model:
+        raise ValueError("--rerank-base-url and --rerank-model must be provided together")
+    return HTTPReranker(
+        base_url=base_url,
+        model=model,
+        api_key=getattr(args, "rerank_api_key", "") or None,
+        timeout=getattr(args, "rerank_timeout", 15.0),
+        fail_open=not getattr(args, "rerank_strict", False),
+    )
+
+
 def _make_generator(args: argparse.Namespace) -> OpenAICompatibleGenerator | None:
     base_url = (getattr(args, "llm_base_url", "") or "").strip()
     model = (getattr(args, "llm_model", "") or "").strip()
@@ -119,6 +165,7 @@ def build_parser() -> argparse.ArgumentParser:
     demo = subparsers.add_parser("demo", help="向 Milvus 写入内置示例文档并运行问答演示")
     _add_milvus_args(demo)
     _add_llm_args(demo)
+    _add_rerank_args(demo)
     demo.add_argument("--mode", choices=VALID_MODES, default="hybrid")
     demo.add_argument("--top-k", type=int, default=3)
     demo.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE)
@@ -133,6 +180,7 @@ def build_parser() -> argparse.ArgumentParser:
         _add_milvus_args(command)
         if name == "ask":
             _add_llm_args(command)
+        _add_rerank_args(command)
         command.add_argument("--domain", default=None, help="按业务域过滤，例如 coal_mine / power_grid")
         command.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
         command.add_argument("--mode", choices=VALID_MODES, default="hybrid")
@@ -147,6 +195,7 @@ def build_parser() -> argparse.ArgumentParser:
     eval_parser.add_argument("--dataset", type=Path, default=None, help="golden QA JSONL 路径，默认使用内置集")
     _add_milvus_args(eval_parser)
     _add_llm_args(eval_parser)
+    _add_rerank_args(eval_parser)
     eval_parser.add_argument("--mode", choices=VALID_MODES, default="hybrid")
     eval_parser.add_argument("--top-k", type=int, default=3)
     eval_parser.add_argument("--json-report", type=Path, default=None, help="保存完整 JSON 报告的路径")
@@ -192,6 +241,7 @@ def _make_backend(args: argparse.Namespace) -> MilvusBackend:
 
 def _run_demo(args: argparse.Namespace) -> int:
     config = _retrieval_config(args.mode, args.top_k)
+    reranker = _make_reranker(args)
     documents = load_bundled_documents()
     embedder = HashingEmbedder(dim=args.embed_dim)
     backend = _make_backend(args)
@@ -199,7 +249,7 @@ def _run_demo(args: argparse.Namespace) -> int:
         documents
     )
     service = RAGService(
-        HybridRetriever(backend, embedder, config),
+        HybridRetriever(backend, embedder, config, reranker=reranker),
         generator=_make_generator(args),
     )
     print("Milvus 后端演示（真实连接 Milvus，不走内存后端）")
@@ -219,11 +269,12 @@ def _run_demo(args: argparse.Namespace) -> int:
 
 def _run_query(args: argparse.Namespace) -> int:
     config = _retrieval_config(args.mode, args.top_k)
+    reranker = _make_reranker(args)
     embedder = HashingEmbedder(dim=args.embed_dim)
     backend = _make_backend(args)
     backend.ensure_ready()
     service = RAGService(
-        HybridRetriever(backend, embedder, config),
+        HybridRetriever(backend, embedder, config, reranker=reranker),
         generator=_make_generator(args) if args.command == "ask" else None,
     )
     filters = {"domain": args.domain} if args.domain else None
@@ -260,6 +311,7 @@ def _run_ingest(args: argparse.Namespace) -> int:
 
 def _run_eval(args: argparse.Namespace) -> int:
     config = _retrieval_config(args.mode, args.top_k)
+    reranker = _make_reranker(args)
     questions = (
         load_golden_questions(args.dataset)
         if args.dataset
@@ -269,7 +321,7 @@ def _run_eval(args: argparse.Namespace) -> int:
     backend = _make_backend(args)
     backend.ensure_ready()
     service = RAGService(
-        HybridRetriever(backend, embedder, config),
+        HybridRetriever(backend, embedder, config, reranker=reranker),
         generator=_make_generator(args),
     )
     report = evaluate_questions(
@@ -278,6 +330,7 @@ def _run_eval(args: argparse.Namespace) -> int:
         top_k=args.top_k,
         mode=args.mode,
         apply_domain_filter=not args.ignore_domain,
+        rerank_model=reranker.model if reranker else None,
     )
     summary = report.summary
     retrieval = summary["retrieval"]
@@ -286,7 +339,7 @@ def _run_eval(args: argparse.Namespace) -> int:
     print(
         f"评测问题 {summary['total']} 条（可回答 {summary['answerable']} / "
         f"不可回答 {summary['unanswerable']}），top_k={args.top_k}，mode={args.mode}，"
-        f"domain_filter={not args.ignore_domain}"
+        f"domain_filter={not args.ignore_domain}，rerank={args.rerank_model or 'off'}"
     )
     print(
         f"检索：recall@{args.top_k}={retrieval['recall_at_k']:.4f} "
