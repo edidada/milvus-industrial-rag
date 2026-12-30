@@ -43,8 +43,8 @@ cli.py（milvus-rag demo / search / ask / ingest / eval / benchmark，全部直�
 | `backend.py` | `VectorBackend` 协议与过滤参数校验（不再包含内存后端） |
 | `milvus_backend.py` | `MilvusBackend`：用户名/密码/数据库/Token/TLS 地址连接参数，延迟导入 `pymilvus`；`ensure_ready` 建 schema、`AUTOINDEX`+`COSINE` 索引并 `load_collection`；`upsert`、`dense_search`、`count`、`clear`；过滤表达式白名单且转义 |
 | `retrieval.py` | `HybridRetriever` 与 `fuse_rrf`：Milvus 后端当前只提供稠密检索，`hybrid` 自动降级为 dense，`lexical` 会明确报错 |
-| `rag.py` | `RAGService`：检索 → 生成；默认 `ExtractiveGenerator` 离线抽取回答并附 `[n]` 引用，可注入任意 LLM `Generator` |
-| `ingest.py` | 批量摄取管道，校验批次内重复 `doc_id` 与参数 |
+| `rag.py` | `RAGService`：检索 → 生成；`ExtractiveGenerator` 离线抽取回答并附 `[n]` 引用，词重叠低于阈值时拒答；`OpenAICompatibleGenerator` 对接 `/chat/completions` 并注入 grounding prompt |
+| `ingest.py` | 批量摄取管道，校验批次内重复 `doc_id` 与参数；写入新 chunk 后清理同 `doc_id` 的过期旧 chunk |
 | `dataset.py` | 读取包内示例数据 `data/industrial_docs.jsonl` 或外部 JSONL |
 | `evaluation.py` | 读取 `data/golden_qa.jsonl`，计算文档级 recall@k / hit_rate@k / MRR@k / nDCG@k、关键词命中、引用支持精确率与拒答率 |
 | `benchmark.py` | 在独立压测集合（默认 `industrial_kb_bench`）生成合成 chunk，测量写入吞吐、并发查询 QPS 与 p50/p95/p99；拒绝使用 `industrial_kb` |
@@ -91,6 +91,24 @@ poetry run milvus-rag benchmark --chunks 2000 --queries 200 --concurrency 8 \
   --collection industrial_kb_bench
 ```
 
+### 可选：接入 LLM 生成
+
+未配置 LLM 时 `demo / ask / eval` 使用离线 `ExtractiveGenerator`。配置以下环境变量或对应命令行参数后，改用 OpenAI 兼容的 `/chat/completions` 接口，并在 system prompt 中要求“仅依据资料、无证据拒答、逐句 `[n]` 引用”：
+
+| 环境变量 | 命令行参数 | 说明 |
+| --- | --- | --- |
+| `MILVUS_RAG_LLM_BASE_URL` | `--llm-base-url` | 如 `https://api.example.com/v1` |
+| `MILVUS_RAG_LLM_MODEL` | `--llm-model` | 模型名 |
+| `MILVUS_RAG_LLM_API_KEY` | `--llm-api-key` | API Key（推荐环境变量） |
+| — | `--llm-timeout` | 请求超时秒数，默认 30 |
+
+```bash
+export MILVUS_RAG_LLM_BASE_URL=https://api.example.com/v1
+export MILVUS_RAG_LLM_MODEL=your-model
+export MILVUS_RAG_LLM_API_KEY='<key>'
+poetry run milvus-rag ask "高压开关柜触头温度超过多少需要停电检修？" --domain power_grid
+```
+
 JSONL 每行一个文档对象，`doc_id` 与 `text` 必填，`title`、`domain`、`source` 可选：
 
 ```json
@@ -117,6 +135,6 @@ JSONL 每行一个文档对象，`doc_id` 与 `text` 必填，`title`、`domain`
 > 严格的生产环境对标评估、阻断项与验收门禁见 [`docs/production-readiness.md`](docs/production-readiness.md)：当前为 POC 级（23.5/100），不具备生产上线条件。阶段 0 的真实 Milvus 基线与压测记录见 [`docs/phase0-baseline.md`](docs/phase0-baseline.md)。
 
 - `HashingEmbedder` 是离线占位实现，用于让 CI 和演示无外部模型依赖；生产环境应替换为 BGE / sentence-transformers / 托管 Embedding API，并保持与集合 `embed_dim` 一致后重新 ingest。
-- `ExtractiveGenerator` 是离线抽取式回退，不含大模型；生产环境实现 `rag.Generator` 协议并注入 `RAGService` 即可（例如把 `Answer.hits` 拼成带引用的上下文交给 LLM）。
+- `ExtractiveGenerator` 是离线抽取式回退，当前用问题与句子的词重叠阈值（默认 0.2）触发拒答，仅能作为启发式兜底；生产环境应使用 `OpenAICompatibleGenerator` 或实现 `rag.Generator` 协议并注入 `RAGService`。`OpenAICompatibleGenerator` 已通过假 transport 单测，但 CI 未连接真实 LLM 服务，上线前需做真实 endpoint 联调与评测。
 - `MilvusBackend` 当前仅实现稠密向量检索 + 标量过滤；`hybrid` 模式在 Milvus 后端自动降级为 dense（`lexical` 模式会明确报错）。
-- 文档更新后 chunk 按 `chunk_id` 幂等覆盖；若同一文档切出的 chunk 数量减少，生产环境需要额外按 `doc_id` 删除旧 chunk 后再 upsert。
+- `ingest` 现在会先写入新 chunk，再按 `doc_id` 查询并删除旧 chunk id 中不再出现的过期 chunk；仍缺文档版本、内容哈希、原子切换与回滚能力，生产环境需补齐。

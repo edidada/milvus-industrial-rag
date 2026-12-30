@@ -35,12 +35,12 @@ poetry run milvus-rag eval --top-k 3 --ignore-domain --json-report eval-report-u
 | citation_support_precision | 0.9737 | 0.9474 |
 | citation_doc_coverage | 1.0000 | 1.0000 |
 | false_refusal_rate | 0.0000 | 0.0000 |
-| unanswerable_refusal_rate | **0.0000** | **0.0000** |
+| unanswerable_refusal_rate | **1.0000** | **1.0000** |
 
 结果解读（严格口径）：
 
 1. **召回率接近满分主要因为语料只有 8 篇且问题与原文关键词高度重合**，不能外推到生产；生产 golden set 必须来自真实业务问题并覆盖长尾表述、同义改写、多跳与表格。
-2. **不可回答问题的拒答率为 0%**：当前 `ExtractiveGenerator` 只要检索到 top-k 就会拼句子回答，没有“无足够证据则拒答”机制。这是评测闭环抓到的真实 P0 缺陷。
+2. **不可回答问题的拒答率已从 0% 提升到 100%**：`ExtractiveGenerator` 增加了问题-句子词重叠门控（默认 `min_overlap=0.2`），低于阈值直接返回拒答文案。但这只是词汇重叠启发式，不等于生产级无答案识别；仍需真实 LLM grounding、rerank 相关性阈值与独立留出集验证。
 3. **引用支持精确率小于 1**：top-3 命中了非期望文档，抽取式生成器仍会引用这些片段；生产需要 rerank、相关性阈值和引用校验。
 4. 带过滤与不带过滤在本小语料上差距很小，说明当前占位 embedding 在样例集上可用，但**不能替代真实语义 embedding 评测**。
 
@@ -77,14 +77,15 @@ poetry run milvus-rag benchmark --chunks 2000 --queries 200 --concurrency 8 \
 - 新增 `data/golden_qa.jsonl` 与 `evaluation.py`，提供 `milvus-rag eval`，输出 recall@k、hit_rate@k、MRR@k、nDCG@k、关键词命中、引用支持精确率、引用覆盖率、误拒答率、不可回答拒答率，支持 JSON 报告。
 - 新增 `benchmark.py` 与 `milvus-rag benchmark`，支持独立集合写入 + 并发检索压测，输出写入吞吐与 p50/p95/p99/QPS/错误率，默认拒绝使用 `industrial_kb`。
 - CI 在独立 Milvus Lite 数据库上增加 `ingest` + `eval` 步骤。
-- 本地 WSL 运行 pytest：64 项全部通过（旧 55 项 + 新增 9 项）。
+- 数据生命周期：`MilvusBackend.chunk_ids_for_doc / delete_by_ids` + `Ingestor` 写入新 chunk 后清理同一 `doc_id` 的过期旧 chunk。已在真实 Milvus 上用临时集合验证：长文档 4 chunk 更新为短文档 1 chunk 后，`stale_removed=3`、最终集合仅剩 1 条；临时集合已删除。全量测试 68 项通过。
+- 生成与拒答：`ExtractiveGenerator` 增加词重叠拒答门控（默认 0.2）；新增 `OpenAICompatibleGenerator`，通过 stdlib HTTP 调 OpenAI 兼容 `/chat/completions`，system prompt 要求仅依据资料、无证据拒答、逐句 `[n]` 引用；CLI 支持 `--llm-base-url/--llm-model/--llm-api-key/--llm-timeout` 或 `MILVUS_RAG_LLM_*` 环境变量；已通过假 transport 单测，尚未连接真实 LLM endpoint 做端到端与评测。
 
 ## 4. 仍未关闭的 P0 阻断项
 
 - 生产级 embedding 替换 `HashingEmbedder`，模型版本与重建流程。
-- 真实 LLM 生成、无证据拒答与逐句引用校验（当前不可回答拒答率 0%）。
+- 真实 LLM 端到端联调、无证据拒答质量评测与逐句引用校验（当前只有抽取式启发式拒答与假 transport 单测）。
 - 真实 Milvus 混合检索（BM25/稀疏 + dense + RRF）与 Rerank（当前 `hybrid` 退化为 dense）。
-- 文档版本、内容哈希、旧 chunk 清理与回滚。
+- 文档版本、内容哈希、原子切换与回滚（已能清理旧 chunk，但尚非原子发布）。
 - 租户/文档 ACL、审计日志、限流。
 - 结构化日志、指标、链路追踪与告警。
 - 10 万～1000 万级容量压测、索引/分区/副本调优、备份恢复演练。

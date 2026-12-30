@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import sys
 import types
 from typing import Any
@@ -44,6 +45,7 @@ class FakeMilvusClient:
         self.search_calls: list[dict[str, Any]] = []
         self.search_result: list[list[dict[str, Any]]] = []
         self.query_calls: list[tuple[str, str, list[str]]] = []
+        self.deleted: list[tuple[str, str]] = []
         self.dropped: list[str] = []
 
     def has_collection(self, collection_name: str) -> bool:
@@ -90,7 +92,24 @@ class FakeMilvusClient:
         **kwargs: Any,
     ) -> list[dict[str, Any]]:
         self.query_calls.append((collection_name, filter, output_fields))
-        return [{"count(*)": len(self.rows.get(collection_name, {}))}]
+        bucket = self.rows.get(collection_name, {})
+        if output_fields == ["chunk_id"]:
+            match = re.search(r'doc_id == "([^"]+)"', filter)
+            doc_id = match.group(1) if match else ""
+            return [
+                {"chunk_id": chunk_id}
+                for chunk_id, row in bucket.items()
+                if row.get("doc_id") == doc_id
+            ]
+        return [{"count(*)": len(bucket)}]
+
+    def delete(self, collection_name: str, filter: str) -> dict[str, int]:
+        self.deleted.append((collection_name, filter))
+        bucket = self.rows.get(collection_name, {})
+        ids = re.findall(r'"([^"]+)"', filter)
+        for chunk_id in ids:
+            bucket.pop(chunk_id, None)
+        return {"delete_count": len(ids)}
 
     def drop_collection(self, collection_name: str) -> None:
         self.dropped.append(collection_name)
@@ -334,6 +353,28 @@ def test_clear_drops_collection_and_allows_recreation() -> None:
     assert client.dropped == [COLLECTION]
     assert backend.ensure_ready() is None
     assert len(client.created) == 2
+
+
+def test_chunk_ids_for_doc_and_delete_by_ids() -> None:
+    client = FakeMilvusClient()
+    backend = _make_backend(client)
+    chunk = Chunk("doc_1#000", "doc_1", 0, "t", "s", "g", "text")
+    chunk2 = Chunk("doc_1#001", "doc_1", 1, "t", "s", "g", "text")
+    other = Chunk("doc_2#000", "doc_2", 0, "t", "s", "g", "text")
+    backend.upsert(
+        [chunk, chunk2, other],
+        [[0.1, 0.2, 0.3, 0.4]] * 3,
+    )
+    assert sorted(backend.chunk_ids_for_doc("doc_1")) == ["doc_1#000", "doc_1#001"]
+    assert backend.chunk_ids_for_doc("missing") == []
+    assert backend.delete_by_ids([]) == 0
+    assert backend.delete_by_ids(["doc_1#001"]) == 1
+    assert client.deleted[-1] == (COLLECTION, 'chunk_id in ["doc_1#001"]')
+    assert backend.chunk_ids_for_doc("doc_1") == ["doc_1#000"]
+    with pytest.raises(ValueError):
+        backend.chunk_ids_for_doc("")
+    with pytest.raises(ValueError):
+        backend.delete_by_ids(['bad"id'])
 
 
 def test_missing_pymilvus_raises_helpful_error(monkeypatch) -> None:

@@ -17,7 +17,31 @@ def test_ingestor_reports_counts_and_writes_chunks(sample_documents, tmp_path) -
     report = ingestor.ingest(sample_documents)
     assert report.documents == len(sample_documents)
     assert report.chunks == 3
+    assert report.stale_chunks_removed == 0
     assert backend.count() == report.chunks
+
+
+def test_reingest_removes_stale_chunks_when_document_becomes_shorter(tmp_path) -> None:
+    backend = MilvusBackend(
+        uri=str(tmp_path / "stale.db"), collection_name="stale_kb", embed_dim=32
+    )
+    ingestor = Ingestor(backend, HashingEmbedder(dim=32), chunk_size=40, overlap=5)
+    long_text = "\n\n".join(
+        f"第{i}段：设备巡检记录编号{i}，检查轴承温度与振动值。"
+        for i in range(4)
+    )
+    first = Document(doc_id="doc_1", title="长文档", domain="test", text=long_text)
+    first_report = ingestor.ingest([first])
+    assert first_report.chunks > 1
+    old_ids = set(backend.chunk_ids_for_doc("doc_1"))
+
+    second = Document(doc_id="doc_1", title="短文档", domain="test", text="只有一段短文本。")
+    second_report = ingestor.ingest([second])
+    assert second_report.chunks == 1
+    assert second_report.stale_chunks_removed == len(old_ids) - 1
+    assert backend.count() == 1
+    assert backend.chunk_ids_for_doc("doc_1") != list(old_ids)
+    assert len(backend.chunk_ids_for_doc("doc_1")) == 1
 
 
 def test_ingestor_rejects_duplicate_doc_ids(sample_documents, tmp_path) -> None:

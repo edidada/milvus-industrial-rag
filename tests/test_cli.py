@@ -140,6 +140,9 @@ def test_invalid_combinations_report_errors(monkeypatch, tmp_path, capsys) -> No
     assert main(["search", "瓦斯", "--user", "root"]) == 2
     assert "username and password must be provided together" in capsys.readouterr().err
 
+    assert main(["ask", "瓦斯", "--llm-base-url", "https://llm.example/v1"]) == 2
+    assert "must be provided together" in capsys.readouterr().err
+
 
 def test_argparse_rejects_unknown_mode() -> None:
     with pytest.raises(SystemExit) as exc_info:

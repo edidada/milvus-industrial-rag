@@ -191,6 +191,35 @@ class MilvusBackend:
         client.upsert(collection_name=self.collection_name, data=rows)
         return len(rows)
 
+    def chunk_ids_for_doc(self, doc_id: str) -> list[str]:
+        """Return all stored chunk ids belonging to ``doc_id``."""
+        if not doc_id:
+            raise ValueError("doc_id must not be empty")
+        self.ensure_ready()
+        client = self._connection()
+        rows = client.query(
+            collection_name=self.collection_name,
+            filter=f"doc_id == {_quote_filter_value(doc_id)}",
+            output_fields=["chunk_id"],
+            limit=16384,
+            consistency_level="Strong",
+        )
+        return [str(row["chunk_id"]) for row in rows if row.get("chunk_id")]
+
+    def delete_by_ids(self, chunk_ids: Sequence[str]) -> int:
+        """Delete chunks by primary key; returns the number requested."""
+        ids = [chunk_id for chunk_id in chunk_ids if chunk_id]
+        if not ids:
+            return 0
+        self.ensure_ready()
+        client = self._connection()
+        quoted = ", ".join(_quote_filter_value(chunk_id) for chunk_id in ids)
+        client.delete(
+            collection_name=self.collection_name,
+            filter=f"chunk_id in [{quoted}]",
+        )
+        return len(ids)
+
     def count(self) -> int:
         self.ensure_ready()
         client = self._connection()

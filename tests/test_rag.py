@@ -5,7 +5,13 @@ import pytest
 from milvus_industrial_rag.embedding import HashingEmbedder
 from milvus_industrial_rag.milvus_backend import MilvusBackend
 from milvus_industrial_rag.models import SearchHit
-from milvus_industrial_rag.rag import ExtractiveGenerator, RAGService, split_sentences
+from milvus_industrial_rag.rag import (
+    NO_EVIDENCE_ANSWER,
+    ExtractiveGenerator,
+    OpenAICompatibleGenerator,
+    RAGService,
+    split_sentences,
+)
 from milvus_industrial_rag.retrieval import HybridRetriever, RetrievalConfig
 
 
@@ -77,3 +83,82 @@ def test_extractive_generator_splits_sentences_and_validates() -> None:
     assert "[1]" in text
     empty_hit = SearchHit("d#001", "d", "t", "s", "g", "", 0.0)
     assert "文档内容为空" in ExtractiveGenerator().generate("问题", [empty_hit])
+    unrelated = SearchHit(
+        "d#002", "d", "t", "s", "g", "高炉炉缸温度稳定在1450℃至1500℃之间。", 0.95
+    )
+    assert ExtractiveGenerator().generate("今天合肥天气怎么样？", [unrelated]) == NO_EVIDENCE_ANSWER
+    with pytest.raises(ValueError):
+        ExtractiveGenerator(min_overlap=1.5)
+
+
+def test_openai_compatible_generator_sends_grounded_request() -> None:
+    captured: dict[str, object] = {}
+
+    def fake_transport(url, headers, payload, timeout):
+        captured.update(url=url, headers=headers, payload=payload, timeout=timeout)
+        return {"choices": [{"message": {"content": "瓦斯浓度达到1.0%必须撤出人员 [1]"}}]}
+
+    generator = OpenAICompatibleGenerator(
+        base_url="https://llm.example/v1/",
+        model="qwen-industrial",
+        api_key="test-key",
+        timeout=12.0,
+        transport=fake_transport,
+    )
+    hit = SearchHit(
+        chunk_id="coal_1#000",
+        doc_id="coal_1",
+        title="瓦斯规程",
+        source="规程",
+        domain="coal_mine",
+        text="当瓦斯浓度达到1.0%时，必须停止工作并撤出人员。",
+        score=0.8,
+    )
+    answer = generator.generate("瓦斯达到多少必须撤人？", [hit])
+    assert answer == "瓦斯浓度达到1.0%必须撤出人员 [1]"
+    assert captured["url"] == "https://llm.example/v1/chat/completions"
+    assert captured["timeout"] == 12.0
+    headers = captured["headers"]
+    assert headers["Authorization"] == "Bearer test-key"
+    payload = captured["payload"]
+    assert payload["model"] == "qwen-industrial"
+    assert payload["temperature"] == 0.0
+    system_prompt = payload["messages"][0]["content"]
+    user_prompt = payload["messages"][1]["content"]
+    assert "未在知识库中检索到" in system_prompt
+    assert "不要编造" in system_prompt
+    assert "瓦斯达到多少必须撤人？" in user_prompt
+    assert "[1] 《瓦斯规程》(coal_1): 当瓦斯浓度达到1.0%时，必须停止工作并撤出人员。" in user_prompt
+
+
+def test_openai_compatible_generator_refusal_and_errors() -> None:
+    calls = []
+
+    def fake_transport(url, headers, payload, timeout):
+        calls.append(url)
+        return {"choices": [{"message": {"content": " "}}]}
+
+    generator = OpenAICompatibleGenerator(
+        base_url="https://llm.example/v1",
+        model="m",
+        transport=fake_transport,
+    )
+    assert generator.generate("问题", []) == NO_EVIDENCE_ANSWER
+    assert calls == []
+    hit = SearchHit("d#0", "d", "t", "s", "g", "资料内容", 0.5)
+    with pytest.raises(RuntimeError, match="content is empty"):
+        generator.generate("问题", [hit])
+    with pytest.raises(RuntimeError, match="missing choices"):
+        OpenAICompatibleGenerator(
+            base_url="https://llm.example/v1",
+            model="m",
+            transport=lambda *args: {},
+        ).generate("问题", [hit])
+    with pytest.raises(ValueError):
+        OpenAICompatibleGenerator(base_url="", model="m")
+    with pytest.raises(ValueError):
+        OpenAICompatibleGenerator(base_url="https://x", model="")
+    with pytest.raises(ValueError):
+        OpenAICompatibleGenerator(base_url="https://x", model="m", timeout=0)
+    with pytest.raises(ValueError):
+        OpenAICompatibleGenerator(base_url="https://x", model="m", temperature=-1)

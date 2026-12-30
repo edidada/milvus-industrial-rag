@@ -199,3 +199,10 @@
 - 评测集持续回流与版本化，模型/prompt/索引变更全量回归。
 
 退出标准：通过生产验收门槛并完成上线评审。
+
+## 6. 2026-12-30 阶段 1 部分进展
+
+- 数据生命周期部分：`Ingestor` 已实现写入新 chunk 后按 `doc_id` 删除过期旧 chunk，真实 Milvus 临时集合验证通过（4 chunk → 1 chunk，清理 3 条）；文档版本/内容哈希/原子切换/回滚仍待补。
+- 拒答兜底：`ExtractiveGenerator` 增加问题-句子词重叠门控（默认 0.2），真实 Milvus golden QA 的不可回答拒答率由 0% 升至 100%；该门控是启发式，不替代生产 LLM grounding。
+- LLM 接入骨架：新增 `OpenAICompatibleGenerator`（OpenAI 兼容 `/chat/completions`、grounding prompt、无证据拒答约束、引用编号要求）及 CLI/env 配置；假 transport 单测通过，尚未用真实 LLM endpoint 联调/评测。
+- 以上进展不改变本报告总评分：向量模型、混合检索/Rerank、ACL/审计、可观测性、规模化压测等 P0 仍未关闭。

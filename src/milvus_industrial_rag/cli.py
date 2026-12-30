@@ -29,7 +29,7 @@ from .evaluation import (
 from .ingest import Ingestor
 from .milvus_backend import MilvusBackend
 from .models import SearchHit
-from .rag import RAGService
+from .rag import OpenAICompatibleGenerator, RAGService
 from .retrieval import VALID_MODES, HybridRetriever, RetrievalConfig
 
 DEFAULT_EMBED_DIM = 256
@@ -65,6 +65,45 @@ def _add_milvus_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--embed-dim", type=int, default=DEFAULT_EMBED_DIM, help="向量维度")
 
 
+def _add_llm_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--llm-base-url",
+        default=_env("MILVUS_RAG_LLM_BASE_URL"),
+        help="OpenAI 兼容 API 基地址（如 https://host/v1），默认读取 MILVUS_RAG_LLM_BASE_URL",
+    )
+    parser.add_argument(
+        "--llm-model",
+        default=_env("MILVUS_RAG_LLM_MODEL"),
+        help="LLM 模型名，默认读取 MILVUS_RAG_LLM_MODEL",
+    )
+    parser.add_argument(
+        "--llm-api-key",
+        default=_env("MILVUS_RAG_LLM_API_KEY"),
+        help="LLM API Key，推荐使用环境变量 MILVUS_RAG_LLM_API_KEY",
+    )
+    parser.add_argument(
+        "--llm-timeout",
+        type=float,
+        default=30.0,
+        help="LLM 请求超时秒数",
+    )
+
+
+def _make_generator(args: argparse.Namespace) -> OpenAICompatibleGenerator | None:
+    base_url = (getattr(args, "llm_base_url", "") or "").strip()
+    model = (getattr(args, "llm_model", "") or "").strip()
+    if not base_url and not model:
+        return None
+    if not base_url or not model:
+        raise ValueError("--llm-base-url and --llm-model must be provided together")
+    return OpenAICompatibleGenerator(
+        base_url=base_url,
+        model=model,
+        api_key=getattr(args, "llm_api_key", "") or None,
+        timeout=getattr(args, "llm_timeout", 30.0),
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="milvus-rag",
@@ -74,6 +113,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     demo = subparsers.add_parser("demo", help="向 Milvus 写入内置示例文档并运行问答演示")
     _add_milvus_args(demo)
+    _add_llm_args(demo)
     demo.add_argument("--mode", choices=VALID_MODES, default="hybrid")
     demo.add_argument("--top-k", type=int, default=3)
     demo.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE)
@@ -86,6 +126,8 @@ def build_parser() -> argparse.ArgumentParser:
         command = subparsers.add_parser(name, help=help_text)
         command.add_argument("query")
         _add_milvus_args(command)
+        if name == "ask":
+            _add_llm_args(command)
         command.add_argument("--domain", default=None, help="按业务域过滤，例如 coal_mine / power_grid")
         command.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
         command.add_argument("--mode", choices=VALID_MODES, default="hybrid")
@@ -99,6 +141,7 @@ def build_parser() -> argparse.ArgumentParser:
     eval_parser = subparsers.add_parser("eval", help="用 golden QA 集评测检索与回答质量")
     eval_parser.add_argument("--dataset", type=Path, default=None, help="golden QA JSONL 路径，默认使用内置集")
     _add_milvus_args(eval_parser)
+    _add_llm_args(eval_parser)
     eval_parser.add_argument("--mode", choices=VALID_MODES, default="hybrid")
     eval_parser.add_argument("--top-k", type=int, default=3)
     eval_parser.add_argument("--json-report", type=Path, default=None, help="保存完整 JSON 报告的路径")
@@ -149,10 +192,16 @@ def _run_demo(args: argparse.Namespace) -> int:
     report = Ingestor(backend, embedder, chunk_size=args.chunk_size, overlap=args.overlap).ingest(
         documents
     )
-    service = RAGService(HybridRetriever(backend, embedder, config))
+    service = RAGService(
+        HybridRetriever(backend, embedder, config),
+        generator=_make_generator(args),
+    )
     print("Milvus 后端演示（真实连接 Milvus，不走内存后端）")
     print(f"目标：{args.uri} / database={args.database} / collection={args.collection}")
-    print(f"已加载文档 {report.documents} 篇，切分并写入 {report.chunks} 个 chunk。")
+    print(
+        f"已加载文档 {report.documents} 篇，切分并写入 {report.chunks} 个 chunk"
+        f"（清理过期 chunk {report.stale_chunks_removed} 个）。"
+    )
     for question in DEMO_QUESTIONS:
         answer = service.answer(question)
         print()
@@ -167,7 +216,10 @@ def _run_query(args: argparse.Namespace) -> int:
     embedder = HashingEmbedder(dim=args.embed_dim)
     backend = _make_backend(args)
     backend.ensure_ready()
-    service = RAGService(HybridRetriever(backend, embedder, config))
+    service = RAGService(
+        HybridRetriever(backend, embedder, config),
+        generator=_make_generator(args) if args.command == "ask" else None,
+    )
     filters = {"domain": args.domain} if args.domain else None
     if args.command == "search":
         hits = service.retriever.retrieve(args.query, filters=filters)
@@ -195,7 +247,7 @@ def _run_ingest(args: argparse.Namespace) -> int:
     )
     print(
         f"已写入 Milvus collection {args.collection}：文档 {report.documents} 篇，"
-        f"chunk {report.chunks} 个。"
+        f"chunk {report.chunks} 个，清理过期 chunk {report.stale_chunks_removed} 个。"
     )
     return 0
 
@@ -210,7 +262,10 @@ def _run_eval(args: argparse.Namespace) -> int:
     embedder = HashingEmbedder(dim=args.embed_dim)
     backend = _make_backend(args)
     backend.ensure_ready()
-    service = RAGService(HybridRetriever(backend, embedder, config))
+    service = RAGService(
+        HybridRetriever(backend, embedder, config),
+        generator=_make_generator(args),
+    )
     report = evaluate_questions(
         service,
         questions,
