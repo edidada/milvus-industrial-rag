@@ -27,8 +27,11 @@ ingest.py ──► milvus_backend.py（MilvusClient：建集合/索引、load�
    ▼
 retrieval.py（HybridRetriever，Milvus 后端当前为稠密向量检索）──► rag.py（RAGService + 可插拔 Generator）
    │
+   ├── evaluation.py（golden QA 评测：recall@k / MRR / nDCG / 引用命中 / 拒答）
+   ├── benchmark.py（独立压测集合：写入吞吐 + 并发检索 p50/p95/p99）
+   │
    ▼
-cli.py（milvus-rag demo / search / ask / ingest，全部直连 Milvus）
+cli.py（milvus-rag demo / search / ask / ingest / eval / benchmark，全部直连 Milvus）
 ```
 
 | 模块 | 作用 |
@@ -43,6 +46,8 @@ cli.py（milvus-rag demo / search / ask / ingest，全部直连 Milvus）
 | `rag.py` | `RAGService`：检索 → 生成；默认 `ExtractiveGenerator` 离线抽取回答并附 `[n]` 引用，可注入任意 LLM `Generator` |
 | `ingest.py` | 批量摄取管道，校验批次内重复 `doc_id` 与参数 |
 | `dataset.py` | 读取包内示例数据 `data/industrial_docs.jsonl` 或外部 JSONL |
+| `evaluation.py` | 读取 `data/golden_qa.jsonl`，计算文档级 recall@k / hit_rate@k / MRR@k / nDCG@k、关键词命中、引用支持精确率与拒答率 |
+| `benchmark.py` | 在独立压测集合（默认 `industrial_kb_bench`）生成合成 chunk，测量写入吞吐、并发查询 QPS 与 p50/p95/p99；拒绝使用 `industrial_kb` |
 | `cli.py` | `milvus-rag` 命令行入口，所有子命令连接真实 Milvus |
 
 ## 连接 Milvus（快速开始）
@@ -77,6 +82,13 @@ poetry run milvus-rag ask "齿轮箱振动速度超过多少触发预警" --top-
 
 # 摄入自己的 JSONL 文档
 poetry run milvus-rag ingest my_docs.jsonl --collection industrial_kb --embed-dim 256
+
+# 用 golden QA 集评测检索与回答质量（可加 --ignore-domain 测无元数据过滤的纯向量召回）
+poetry run milvus-rag eval --top-k 3 --json-report eval-report.json
+
+# 在独立压测集合上测写入吞吐与并发检索延迟（默认结束清理，不会碰 industrial_kb）
+poetry run milvus-rag benchmark --chunks 2000 --queries 200 --concurrency 8 \
+  --collection industrial_kb_bench
 ```
 
 JSONL 每行一个文档对象，`doc_id` 与 `text` 必填，`title`、`domain`、`source` 可选：
@@ -97,11 +109,12 @@ JSONL 每行一个文档对象，`doc_id` 与 `text` 必填，`title`、`domain`
 4. `poetry build` 产出 sdist/wheel；
 5. `poetry run pytest -q`：测试全部走真实 Milvus 引擎（Milvus Lite 文件数据库），`MilvusBackend` 的鉴权参数、schema、过滤表达式、upsert/search/count/clear 都直接验证；
 6. `MILVUS_RAG_URI=/tmp/ci-milvus-lite.db poetry run milvus-rag demo`：CLI 直连 Milvus 引擎写入示例文档并问答；
-7. 全新 venv 安装 wheel 并执行 `milvus-rag --help` 冒烟验证。
+7. 在独立 Milvus Lite 文件库上执行 `milvus-rag ingest` + `milvus-rag eval`，输出 golden QA 评测指标与 JSON 报告；
+8. 全新 venv 安装 wheel 并执行 `milvus-rag --help` 冒烟验证。
 
 ## 生产化说明与当前边界
 
-> 严格的生产环境对标评估、阻断项与验收门禁见 [`docs/production-readiness.md`](docs/production-readiness.md)：当前为 POC 级（23.5/100），不具备生产上线条件。
+> 严格的生产环境对标评估、阻断项与验收门禁见 [`docs/production-readiness.md`](docs/production-readiness.md)：当前为 POC 级（23.5/100），不具备生产上线条件。阶段 0 的真实 Milvus 基线与压测记录见 [`docs/phase0-baseline.md`](docs/phase0-baseline.md)。
 
 - `HashingEmbedder` 是离线占位实现，用于让 CI 和演示无外部模型依赖；生产环境应替换为 BGE / sentence-transformers / 托管 Embedding API，并保持与集合 `embed_dim` 一致后重新 ingest。
 - `ExtractiveGenerator` 是离线抽取式回退，不含大模型；生产环境实现 `rag.Generator` 协议并注入 `RAGService` 即可（例如把 `Answer.hits` 拼成带引用的上下文交给 LLM）。

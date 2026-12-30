@@ -1,0 +1,23 @@
+{"id": "coal_001_q1", "question": "进入综采工作面作业前必须检查哪些设备的闭锁装置？", "domain": "coal_mine", "answerable": true, "expected_doc_ids": ["coal_001"], "expected_keywords": ["液压支架", "采煤机", "刮板输送机"], "notes": "作业前检查要求"}
+{"id": "coal_001_q2", "question": "回风顺槽瓦斯浓度达到1.5%时应如何处置？", "domain": "coal_mine", "answerable": true, "expected_doc_ids": ["coal_001"], "expected_keywords": ["封闭工作面", "上报矿调度室"], "notes": "瓦斯超限分级处置"}
+{"id": "coal_001_q3", "question": "综采工作面每班至少检查几次瓦斯浓度？", "domain": "coal_mine", "answerable": true, "expected_doc_ids": ["coal_001"], "expected_keywords": ["三次"], "notes": "瓦斯检查频次"}
+{"id": "coal_002_q1", "question": "瓦斯监控系统超限报警后调度值班员应在多长时间内通知带班队长？", "domain": "coal_mine", "answerable": true, "expected_doc_ids": ["coal_002"], "expected_keywords": ["三分钟"], "notes": "应急响应时限"}
+{"id": "coal_002_q2", "question": "瓦斯超限后恢复送电和作业需要满足什么条件？", "domain": "coal_mine", "answerable": true, "expected_doc_ids": ["coal_002"], "expected_keywords": ["1.0%", "总工程师"], "notes": "复产条件"}
+{"id": "grid_001_q1", "question": "主变压器顶层油温超过多少需要立即报告值班长并开启冷却器？", "domain": "power_grid", "answerable": true, "expected_doc_ids": ["grid_001"], "expected_keywords": ["85℃", "冷却器"], "notes": "主变油温阈值"}
+{"id": "grid_001_q2", "question": "高压开关柜触头温度在60℃至80℃之间时应如何处理？", "domain": "power_grid", "answerable": true, "expected_doc_ids": ["grid_001"], "expected_keywords": ["加强监视", "缩短巡视周期"], "notes": "红外测温分级"}
+{"id": "grid_001_q3", "question": "六氟化硫断路器气压低于报警值时应如何处置？", "domain": "power_grid", "answerable": true, "expected_doc_ids": ["grid_001"], "expected_keywords": ["禁止操作", "补气"], "notes": "断路器异常处置"}
+{"id": "grid_002_q1", "question": "导线断股截面损伤面积超过多少应立即上报并安排带电作业处理？", "domain": "power_grid", "answerable": true, "expected_doc_ids": ["grid_002"], "expected_keywords": ["7%", "带电作业"], "notes": "断股缺陷分级"}
+{"id": "grid_002_q2", "question": "绝缘子伞裙破损属于什么缺陷等级，须在多少时间内处理？", "domain": "power_grid", "answerable": true, "expected_doc_ids": ["grid_002"], "expected_keywords": ["危急缺陷", "二十四小时"], "notes": "绝缘子缺陷"}
+{"id": "wind_001_q1", "question": "风电机组轴承振动速度有效值超过多少会触发预警？", "domain": "wind_power", "answerable": true, "expected_doc_ids": ["wind_001"], "expected_keywords": ["4.5毫米每秒"], "notes": "振动预警阈值"}
+{"id": "wind_001_q2", "question": "齿轮箱油温超过多少时应检查冷却风扇和油泵运行状态？", "domain": "wind_power", "answerable": true, "expected_doc_ids": ["wind_001"], "expected_keywords": ["75℃"], "notes": "齿轮箱油温"}
+{"id": "wind_001_q3", "question": "发现齿面点蚀或轴承温度持续上升后应在多少小时内安排检修？", "domain": "wind_power", "answerable": true, "expected_doc_ids": ["wind_001"], "expected_keywords": ["八小时"], "notes": "检修时限"}
+{"id": "steel_001_q1", "question": "高炉正常冶炼时炉缸温度应控制在什么范围？", "domain": "steel", "answerable": true, "expected_doc_ids": ["steel_001"], "expected_keywords": ["1450℃", "1500℃"], "notes": "炉缸温度范围"}
+{"id": "steel_001_q2", "question": "炉温连续两小时低于1400℃时应如何处理？", "domain": "steel", "answerable": true, "expected_doc_ids": ["steel_001"], "expected_keywords": ["增加喷煤量", "风口"], "notes": "炉温异常处置"}
+{"id": "chemical_001_q1", "question": "离心泵轴承温度超过多少时应切换至备用泵？", "domain": "chemical", "answerable": true, "expected_doc_ids": ["chemical_001"], "expected_keywords": ["70℃"], "notes": "轴承温度阈值"}
+{"id": "chemical_001_q2", "question": "离心泵机械密封滴漏量超过多少应视为密封失效？", "domain": "chemical", "answerable": true, "expected_doc_ids": ["chemical_001"], "expected_keywords": ["二十滴"], "notes": "密封泄漏标准"}
+{"id": "maintenance_001_q1", "question": "某风电场齿轮箱油位下降并伴有渗漏，检查发现什么问题？", "domain": "maintenance", "answerable": true, "expected_doc_ids": ["maintenance_001"], "expected_keywords": ["油封老化"], "notes": "检修案例三"}
+{"id": "maintenance_001_q2", "question": "某煤矿主通风机轴承温度升高至多少，拆检发现什么原因？", "domain": "maintenance", "answerable": true, "expected_doc_ids": ["maintenance_001"], "expected_keywords": ["85℃", "润滑脂不足", "轴承滚道磨损"], "notes": "检修案例一"}
+{"id": "unans_boiler_001", "question": "锅炉汽包水位低于多少需要紧急停炉？", "domain": null, "answerable": false, "expected_doc_ids": [], "expected_keywords": [], "notes": "语料中无锅炉文档，应拒答"}
+{"id": "unans_pv_001", "question": "光伏逆变器过载保护定值是多少？", "domain": null, "answerable": false, "expected_doc_ids": [], "expected_keywords": [], "notes": "语料中无光伏文档，应拒答"}
+{"id": "unans_fire_001", "question": "液化气储罐区消防演练多久开展一次？", "domain": null, "answerable": false, "expected_doc_ids": [], "expected_keywords": [], "notes": "语料中无消防演练制度，应拒答"}
+{"id": "unans_weather_001", "question": "今天合肥天气怎么样？", "domain": null, "answerable": false, "expected_doc_ids": [], "expected_keywords": [], "notes": "领域外问题，应拒答"}

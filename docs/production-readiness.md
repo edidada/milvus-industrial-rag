@@ -168,12 +168,16 @@
 
 ## 5. 分阶段整改路线
 
+> 阶段 0 已落地：golden QA 评测、`milvus-rag eval`、`milvus-rag benchmark`、CI 评测步骤与真实 Milvus 基线记录见 [`phase0-baseline.md`](phase0-baseline.md)。当前总分仍为 POC 级，P0 阻断项尚未关闭。
+
 ### 阶段 0：建立可量化基线（先做，避免“拍脑袋 90%”）
 - 从真实业务问题构建 golden set（建议首批 ≥200 条，分域分层，标注标准答案与证据 chunk）。
 - 新增评测脚本与结果报告：dense 当前基线、per-domain 指标、失败案例分析。
 - 新增 standalone Milvus 集成测试脚本与基础压测脚本。
 
 退出标准：能给出当前版本的 recall@10、引用准确率、拒答率与 p95 延迟基线，并纳入 CI 报告。
+
+> 2026-12-30 进展：已完成工具链与 23 条示例好题基线（19 可回答 + 4 不可回答），真实 Milvus 2k chunk 压测跑通；生产 golden set 规模与 10 万+ 容量压测仍待补。
 
 ### 阶段 1：补齐生产主干
 - 替换生产 embedding；接入真实 LLM 与逐句引用；旧 chunk 清理与版本化。

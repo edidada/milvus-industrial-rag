@@ -147,6 +147,22 @@ def test_argparse_rejects_unknown_mode() -> None:
     assert exc_info.value.code == 2
 
 
+def test_eval_runs_against_real_milvus_engine(monkeypatch, tmp_path, capsys) -> None:
+    _use_milvus_lite(monkeypatch, tmp_path)
+    assert main(["demo"]) == 0
+    capsys.readouterr()
+    report_path = tmp_path / "eval-report.json"
+    assert main(["eval", "--json-report", str(report_path)]) == 0
+    captured = capsys.readouterr()
+    assert "评测问题 23 条" in captured.out
+    assert "recall@3=" in captured.out
+    assert "nDCG@3=" in captured.out
+    assert "unanswerable_refusal_rate=" in captured.out
+    payload = json.loads(report_path.read_text(encoding="utf-8"))
+    assert payload["summary"]["total"] == 23
+    assert payload["config"]["top_k"] == 3
+
+
 def test_memory_backend_option_is_gone() -> None:
     with pytest.raises(SystemExit) as exc_info:
         main(["search", "瓦斯", "--backend", "memory"])

@@ -46,6 +46,14 @@ jobs:
           MILVUS_RAG_DATABASE: default
         run: poetry run milvus-rag demo
 
+      - name: Run golden QA evaluation against Milvus Lite
+        env:
+          MILVUS_RAG_URI: /tmp/ci-eval-milvus-lite.db
+          MILVUS_RAG_DATABASE: default
+        run: |
+          poetry run milvus-rag ingest src/milvus_industrial_rag/data/industrial_docs.jsonl
+          poetry run milvus-rag eval --top-k 3 --json-report eval-report.json
+
       - name: Smoke test wheel in clean venv
         run: |
           python -m venv /tmp/wheel-smoke

@@ -1,4 +1,4 @@
-"""Command line interface: ``milvus-rag {demo,search,ask,ingest}``.
+"""Command line interface: ``milvus-rag {demo,search,ask,ingest,eval,benchmark}``.
 
 Every command talks to a real Milvus deployment (standalone server or Milvus
 Lite file database). Connection settings can be passed as flags or through
@@ -12,13 +12,20 @@ The ``MILVUS_RAG_*`` prefix is intentional: pymilvus itself reads
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from .benchmark import BenchmarkConfig, run_benchmark
 from .dataset import load_bundled_documents, load_jsonl
 from .embedding import HashingEmbedder
+from .evaluation import (
+    evaluate_questions,
+    load_bundled_golden_questions,
+    load_golden_questions,
+)
 from .ingest import Ingestor
 from .milvus_backend import MilvusBackend
 from .models import SearchHit
@@ -88,6 +95,26 @@ def build_parser() -> argparse.ArgumentParser:
     _add_milvus_args(ingest)
     ingest.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE)
     ingest.add_argument("--overlap", type=int, default=DEFAULT_OVERLAP)
+
+    eval_parser = subparsers.add_parser("eval", help="用 golden QA 集评测检索与回答质量")
+    eval_parser.add_argument("--dataset", type=Path, default=None, help="golden QA JSONL 路径，默认使用内置集")
+    _add_milvus_args(eval_parser)
+    eval_parser.add_argument("--mode", choices=VALID_MODES, default="hybrid")
+    eval_parser.add_argument("--top-k", type=int, default=3)
+    eval_parser.add_argument("--json-report", type=Path, default=None, help="保存完整 JSON 报告的路径")
+    eval_parser.add_argument("--ignore-domain", action="store_true", help="评测时不使用问题自带的 domain 过滤")
+
+    bench = subparsers.add_parser("benchmark", help="对独立压测集合执行写入与并发检索基准")
+    _add_milvus_args(bench)
+    bench.set_defaults(collection="industrial_kb_bench")
+    bench.add_argument("--chunks", type=int, default=1000)
+    bench.add_argument("--queries", type=int, default=100)
+    bench.add_argument("--concurrency", type=int, default=8)
+    bench.add_argument("--top-k", type=int, default=4)
+    bench.add_argument("--batch-size", type=int, default=128)
+    bench.add_argument("--seed", type=int, default=42)
+    bench.add_argument("--domain-filter", action="store_true", help="每次查询按业务域过滤")
+    bench.add_argument("--no-cleanup", action="store_true", help="结束后保留压测集合")
 
     return parser
 
@@ -173,6 +200,78 @@ def _run_ingest(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_eval(args: argparse.Namespace) -> int:
+    config = _retrieval_config(args.mode, args.top_k)
+    questions = (
+        load_golden_questions(args.dataset)
+        if args.dataset
+        else load_bundled_golden_questions()
+    )
+    embedder = HashingEmbedder(dim=args.embed_dim)
+    backend = _make_backend(args)
+    backend.ensure_ready()
+    service = RAGService(HybridRetriever(backend, embedder, config))
+    report = evaluate_questions(
+        service,
+        questions,
+        top_k=args.top_k,
+        mode=args.mode,
+        apply_domain_filter=not args.ignore_domain,
+    )
+    summary = report.summary
+    retrieval = summary["retrieval"]
+    answer = summary["answer"]
+    abstention = summary["abstention"]
+    print(
+        f"评测问题 {summary['total']} 条（可回答 {summary['answerable']} / "
+        f"不可回答 {summary['unanswerable']}），top_k={args.top_k}，mode={args.mode}，"
+        f"domain_filter={not args.ignore_domain}"
+    )
+    print(
+        f"检索：recall@{args.top_k}={retrieval['recall_at_k']:.4f} "
+        f"hit_rate@{args.top_k}={retrieval['hit_rate_at_k']:.4f} "
+        f"MRR@{args.top_k}={retrieval['mrr_at_k']:.4f} "
+        f"nDCG@{args.top_k}={retrieval['ndcg_at_k']:.4f}"
+    )
+    print(
+        f"回答：keyword_exact={answer['keyword_exact_match']:.4f} "
+        f"keyword_coverage={answer['keyword_coverage']:.4f} "
+        f"citation_precision={answer['citation_support_precision']:.4f} "
+        f"citation_coverage={answer['citation_doc_coverage']:.4f} "
+        f"false_refusal={answer['false_refusal_rate']:.4f}"
+    )
+    print(
+        f"拒答：unanswerable_refusal_rate={abstention['unanswerable_refusal_rate']:.4f} "
+        f"({abstention['unanswerable_total']} 条不可回答问题)"
+    )
+    if args.json_report:
+        args.json_report.parent.mkdir(parents=True, exist_ok=True)
+        args.json_report.write_text(
+            json.dumps(report.to_dict(), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(f"JSON 报告已写入 {args.json_report}")
+    return 0
+
+
+def _run_benchmark(args: argparse.Namespace) -> int:
+    config = BenchmarkConfig(
+        chunks=args.chunks,
+        queries=args.queries,
+        concurrency=args.concurrency,
+        top_k=args.top_k,
+        batch_size=args.batch_size,
+        seed=args.seed,
+        domain_filter=args.domain_filter,
+    )
+    backend = _make_backend(args)
+    embedder = HashingEmbedder(dim=args.embed_dim)
+    result = run_benchmark(backend, embedder, config, cleanup=not args.no_cleanup)
+    print(f"压测集合：{args.collection}（目标 {args.uri} / database={args.database}）")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -181,6 +280,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _run_demo(args)
         if args.command == "ingest":
             return _run_ingest(args)
+        if args.command == "eval":
+            return _run_eval(args)
+        if args.command == "benchmark":
+            return _run_benchmark(args)
         return _run_query(args)
     except Exception as exc:  # noqa: BLE001 - CLI turns backend errors into exit code 2
         print(f"错误：{exc}", file=sys.stderr)
