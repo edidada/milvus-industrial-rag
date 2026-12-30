@@ -36,10 +36,14 @@ def test_http_embedder_batches_orders_and_normalizes() -> None:
             }
         )
         # Return out of order and unnormalized to verify index ordering + L2 norm.
+        vectors = {"甲": [3.0, 4.0], "乙": [0.0, 2.0], "丙": [1.0, 0.0]}
         inputs = payload["input"]
-        if inputs == ["甲", "乙"]:
-            return _embedding_response([[3.0, 4.0], [0.0, 2.0]])
-        return _embedding_response([[1.0, 0.0]])
+        return {
+            "data": [
+                {"object": "embedding", "index": index, "embedding": vectors[text]}
+                for index, text in reversed(list(enumerate(inputs)))
+            ]
+        }
 
     embedder = OpenAICompatibleEmbedder(
         base_url="https://embed.example/v1/",
