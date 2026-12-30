@@ -18,7 +18,7 @@
 | G. 可靠性与容灾 | 5% | 1.0 | 无重试/超时/熔断/健康检查/备份恢复演练 |
 | H. 安全合规与权限 | 10% | 1.5 | 已做凭据外置与过滤白名单，但无租户/文档 ACL、审计与限流 |
 | I. 可观测性与运维 | 5% | 0.0 | 无结构化日志、指标、链路追踪与告警 |
-| J. 工程化与发布 | 5% | 2.5 | 71 项测试 + CI + Poetry 打包；缺锁文件、静态检查、覆盖率门禁、standalone E2E |
+| J. 工程化与发布 | 5% | 2.5 | pytest 全量（含 Milvus Lite 真实引擎与适配层单测）+ CI + Poetry 打包；缺锁文件、静态检查、覆盖率门禁、standalone E2E |
 | **加权总分** | **100%** | **1.18 / 5** | **23.5 / 100（POC 级）** |
 
 等级定义：0–30 POC；30–60 试点；60–80 有条件生产；≥80 生产级；≥90 行业严格对标级。
@@ -129,7 +129,7 @@
 ### J. 工程化与发布（P1）
 
 现状证据：
-- 正向：Poetry PEP 621 打包、wheel/sdist 构建、71 项 pytest、GitHub Actions、Milvus Lite 真实引擎测试、CLI demo。
+- 正向：Poetry PEP 621 打包、wheel/sdist 构建、pytest 全量通过、GitHub Actions、Milvus Lite 真实引擎测试、CLI demo。
 - 缺口：无 `poetry.lock`；无 ruff/mypy 等静态检查；无覆盖率门禁；无 standalone Milvus 集成测试与 nightly 压测；无依赖安全扫描；无版本发布/变更记录规范。
 
 生产要求：
@@ -208,7 +208,7 @@
 - 数据生命周期部分：`Ingestor` 已实现写入新 chunk 后按 `doc_id` 删除过期旧 chunk，真实 Milvus 临时集合验证通过（4 chunk → 1 chunk，清理 3 条）；文档版本/内容哈希/原子切换/回滚仍待补。
 - 拒答兜底：`ExtractiveGenerator` 增加问题-句子词重叠门控（默认 0.2），真实 Milvus golden QA 的不可回答拒答率由 0% 升至 100%；该门控是启发式，不替代生产 LLM grounding。
 - LLM 接入骨架：新增 `OpenAICompatibleGenerator`（OpenAI 兼容 `/chat/completions`、grounding prompt、无证据拒答约束、引用编号要求）及 CLI/env 配置；假 transport 单测通过，尚未用真实 LLM endpoint 联调/评测。
-- 真实 BM25 混合检索：`MilvusBackend` 新建集合带 `FunctionType.BM25` + `SPARSE_FLOAT_VECTOR`，`lexical_search` 与 RRF `hybrid` 在真实 Milvus 3.0.8 跑通；真实评测带过滤 hybrid 与 dense 持平（citation 0.9737），无过滤 hybrid citation 0.8158 低于 dense 0.8684，暴露 BM25 跨域噪声与缺 Rerank 问题；抽取式生成器改为名次先验排序以消除 RRF 分数量级差异。全量测试 71 项通过，CI 与本地 Milvus Lite/standalone 均验证。
+- 真实 BM25 混合检索：`MilvusBackend` 新建集合带 `FunctionType.BM25` + `SPARSE_FLOAT_VECTOR`，`lexical_search` 与 RRF `hybrid` 在真实 Milvus 3.0.8 跑通；真实评测带过滤 hybrid 与 dense 持平（citation 0.9737），无过滤 hybrid citation 0.8158 低于 dense 0.8684，暴露 BM25 跨域噪声与缺 Rerank 问题；抽取式生成器改为名次先验排序以消除 RRF 分数量级差异。全量 pytest 在 CI 与 Milvus Lite 通过，真实 Milvus standalone 由 WSL 运维验证。
 - Rerank 适配层：新增 `HTTPReranker`（`/rerank` 请求与响应解析、fail-open/strict 策略）并接入 `HybridRetriever` 与 CLI/eval；假 transport 单测通过，尚未接入真实 rerank 服务，当前整体仍不满足生产级重排验收。
 - Embedding 适配层：新增 `OpenAICompatibleEmbedder`（`/embeddings`、批处理、重试退避、响应校验）并接入全部 CLI 命令与 `Embedder` 协议；假 transport 单测通过，尚未用真实模型 endpoint 做召回评测，模型版本治理/重建/双索引未实现。
 - 以上进展不改变本报告总评分：生产 embedding 真实联调与版本治理、真实 Rerank 联调、ACL/审计、可观测性、规模化压测等 P0 仍未关闭。

@@ -1,0 +1,556 @@
+Build & test (Python 3.14)	Set up job	﻿2026-12-30T01:21:44.9762787Z Current runner version: '2.338.2'
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9803016Z ##[group]Runner Image Provisioner
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9804626Z Hosted Compute Agent
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9805676Z Version: 20261207.648
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9806947Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9808237Z Build Date: 2026-12-07T12:11:09Z
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9809382Z Worker ID: {0179d549-5868-43e1-8468-345bd6f99660}
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9810682Z Region: eastus
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9811903Z Cloud: Azure
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9813040Z ##[endgroup]
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9815831Z ##[group]Operating System
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9817836Z Ubuntu
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9818825Z 26.04.1
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9819771Z LTS
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9820708Z ##[endgroup]
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9821881Z ##[group]Runner Image
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9823094Z Image: ubuntu-26.04
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9824096Z Version: 20261214.36.1
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9826009Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9829102Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9831146Z ##[endgroup]
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9833242Z ##[group]GITHUB_TOKEN Permissions
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9836588Z Contents: read
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9837723Z Metadata: read
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9838781Z ##[endgroup]
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9842533Z Secret source: Actions
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9844086Z Cache mode: write
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:44.9845722Z Prepare workflow directory
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:45.0382894Z Prepare all required actions
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:45.0498764Z Getting action download info
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:45.3213309Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:45.4419992Z Download action repository 'actions/setup-python@v7' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Build & test (Python 3.14)	Set up job	2026-12-30T01:21:45.6255269Z Complete job name: Build & test (Python 3.14)
+Build & test (Python 3.14)	Checkout	﻿2026-12-30T01:21:45.7258435Z ##[group]Run actions/checkout@v7
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7259535Z with:
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7260092Z   repository: edidada/milvus-industrial-rag
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7264587Z   token: ***
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7265098Z   ssh-strict: true
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7265602Z   ssh-user: git
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7266104Z   persist-credentials: true
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7266653Z   clean: true
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7267150Z   sparse-checkout-cone-mode: true
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7267729Z   fetch-depth: 1
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7268235Z   fetch-tags: false
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7268732Z   show-progress: true
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7269249Z   lfs: false
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7269714Z   submodules: false
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7270233Z   set-safe-directory: true
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7270795Z   allow-unsafe-pr-checkout: false
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.7271776Z ##[endgroup]
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8388131Z Syncing repository: edidada/milvus-industrial-rag
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8391756Z ##[group]Getting Git version info
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8393516Z Working directory is '/home/runner/work/milvus-industrial-rag/milvus-industrial-rag'
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8395973Z [command]/usr/bin/git version
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8396911Z git version 2.56.1
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8399833Z ##[endgroup]
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8406445Z Temporarily overriding HOME='/home/runner/work/_temp/bd265c3a-b480-493a-a47f-407951527d00' before making global git config changes
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8408940Z Adding repository directory to the temporary git global config as a safe directory
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8414208Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/milvus-industrial-rag/milvus-industrial-rag
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8487866Z Deleting the contents of '/home/runner/work/milvus-industrial-rag/milvus-industrial-rag'
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8491745Z ##[group]Determining repository object format
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8493819Z ##[endgroup]
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8495639Z ##[group]Initializing the repository
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8499191Z [command]/usr/bin/git init /home/runner/work/milvus-industrial-rag/milvus-industrial-rag
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8630032Z hint: Using 'master' as the name for the initial branch. This default branch name
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8632677Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8635077Z hint: to use in all of your new repositories, which will suppress this warning,
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8636727Z hint: call:
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8637660Z hint:
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8638793Z hint: 	git config --global init.defaultBranch <name>
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8640246Z hint:
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8641815Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8643934Z hint: 'development'. The just-created branch can be renamed via this command:
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8645695Z hint:
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8646740Z hint: 	git branch -m <name>
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8647991Z hint:
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8649508Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8652450Z Initialized empty Git repository in /home/runner/work/milvus-industrial-rag/milvus-industrial-rag/.git/
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8666537Z [command]/usr/bin/git remote add origin https://github.com/edidada/milvus-industrial-rag
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8742758Z ##[endgroup]
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8744366Z ##[group]Disabling automatic garbage collection
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8745701Z [command]/usr/bin/git config --local gc.auto 0
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8804529Z ##[endgroup]
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8806268Z ##[group]Setting up auth
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8807609Z Removing SSH command configuration
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8809537Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.8861787Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.9336090Z Removing HTTP extra header
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.9341798Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.9383076Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.9688554Z Removing includeIf entries pointing to credentials config files
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.9696068Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:45.9744394Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.0105399Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-39d3b39e-7ffd-44bb-a2da-9fa3701c3fb2.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.0161365Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/milvus-industrial-rag/milvus-industrial-rag/.git.path /home/runner/work/_temp/git-credentials-39d3b39e-7ffd-44bb-a2da-9fa3701c3fb2.config
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.0210122Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/milvus-industrial-rag/milvus-industrial-rag/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-39d3b39e-7ffd-44bb-a2da-9fa3701c3fb2.config
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.0261592Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-39d3b39e-7ffd-44bb-a2da-9fa3701c3fb2.config
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.0307693Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-39d3b39e-7ffd-44bb-a2da-9fa3701c3fb2.config
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.0345142Z ##[endgroup]
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.0346073Z ##[group]Fetching the repository
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.0356661Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2b3fcbfe1b5f52004f405866f7d1d1046569ca33:refs/remotes/origin/main
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.2998835Z From https://github.com/edidada/milvus-industrial-rag
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3000220Z  * [new ref]         2b3fcbfe1b5f52004f405866f7d1d1046569ca33 -> origin/main
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3080127Z [command]/usr/bin/git branch --list --remote origin/main
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3081769Z   origin/main
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3084034Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3089096Z 2b3fcbfe1b5f52004f405866f7d1d1046569ca33
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3095413Z ##[endgroup]
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3096823Z ##[group]Determining the checkout info
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3098673Z ##[endgroup]
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3103373Z [command]/usr/bin/git sparse-checkout disable
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3166600Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3204731Z ##[group]Checking out the ref
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3210309Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3325762Z Switched to a new branch 'main'
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3331525Z branch 'main' set up to track 'origin/main'.
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3339579Z ##[endgroup]
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3397656Z [command]/usr/bin/git log -1 --format=%H
+Build & test (Python 3.14)	Checkout	2026-12-30T01:21:46.3430786Z 2b3fcbfe1b5f52004f405866f7d1d1046569ca33
+Build & test (Python 3.14)	Set up Python	﻿2026-12-30T01:21:46.3809970Z ##[group]Run actions/setup-python@v7
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.3811121Z with:
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.3811667Z   python-version: 3.14.11
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.3812360Z   check-latest: false
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.3822071Z   token: ***
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.3823065Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.3824390Z   update-environment: true
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.3825126Z   allow-prereleases: false
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.3825835Z   freethreaded: false
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.3826454Z ##[endgroup]
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.5106717Z ##[group]Installed versions
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.5149658Z Successfully set up CPython (3.14.11)
+Build & test (Python 3.14)	Set up Python	2026-12-30T01:21:46.5271620Z ##[endgroup]
+Build & test (Python 3.14)	Install Poetry	﻿2026-12-30T01:21:46.5420215Z ##[group]Run python -m pip install "poetry==2.5.3"
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:46.5422308Z [36;1mpython -m pip install "poetry==2.5.3"[0m
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:46.5496892Z shell: /usr/bin/bash -e {0}
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:46.5497794Z env:
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:46.5498563Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:46.5500287Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:46.5502928Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:46.5505057Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:46.5507132Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:46.5509370Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:46.5511326Z ##[endgroup]
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.3606581Z Collecting poetry==2.5.3
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.3859027Z   Downloading poetry-2.5.3-py3-none-any.whl.metadata (7.6 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.4043599Z Collecting build<2.0.0,>=1.2.1 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.4089410Z   Downloading build-1.6.1-py3-none-any.whl.metadata (5.6 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.4250013Z Collecting cachecontrol<0.15.0,>=0.14.0 (from cachecontrol[filecache]<0.15.0,>=0.14.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.4286813Z   Downloading cachecontrol-0.14.4-py3-none-any.whl.metadata (3.1 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.4448447Z Collecting cleo<3.0.0,>=2.1.0 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.4486517Z   Downloading cleo-2.1.0-py3-none-any.whl.metadata (12 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.6176861Z Collecting dulwich<2,>=0.25.0 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.6215087Z   Downloading dulwich-1.2.22-cp314-cp314-manylinux_2_28_x86_64.whl.metadata (6.2 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.6377950Z Collecting fastjsonschema<3.0.0,>=2.18.0 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.6417875Z   Downloading fastjsonschema-2.22.3-py3-none-any.whl.metadata (2.1 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.6572125Z Collecting findpython<0.9.0,>=0.6.2 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.6631375Z   Downloading findpython-0.8.0-py3-none-any.whl.metadata (5.4 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.6761807Z Collecting installer<2.0.0,>=0.7.0 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.6800101Z   Downloading installer-1.1.0-py3-none-any.whl.metadata (1.3 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.7065196Z Collecting keyring<26.0.0,>=25.1.0 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.7104554Z   Downloading keyring-25.7.0-py3-none-any.whl.metadata (21 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.7318391Z Collecting packaging>=24.2 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.7358084Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.7609978Z Collecting pbs-installer>=2025.6.10 (from pbs-installer[download,install]>=2025.6.10->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.7677800Z   Downloading pbs_installer-2026.12.15-py3-none-any.whl.metadata (1.2 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.7879955Z Collecting pkginfo<3.0,>=1.12 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.7920257Z   Downloading pkginfo-2.0-py3-none-any.whl.metadata (1.8 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.8168574Z Collecting platformdirs<5,>=3.0.0 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.8213418Z   Downloading platformdirs-4.16.0-py3-none-any.whl.metadata (5.7 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.8394101Z Collecting poetry-core==2.5.0 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.8444174Z   Downloading poetry_core-2.5.0-py3-none-any.whl.metadata (3.8 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.8580000Z Collecting pyproject-hooks<2.0.0,>=1.0.0 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.8622711Z   Downloading pyproject_hooks-1.3.3-py3-none-any.whl.metadata (1.3 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.9184672Z Collecting requests<3.0,>=2.26 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.9252470Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.9423311Z Collecting requests-toolbelt<2.0.0,>=1.0.0 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.9464135Z   Downloading requests_toolbelt-1.0.0-py2.py3-none-any.whl.metadata (14 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.9910066Z Collecting shellingham<2.0,>=1.5 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:47.9962308Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.0395501Z Collecting tomlkit<1.0.0,>=0.11.4 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.0433026Z   Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.3496276Z Collecting trove-classifiers>=2022.5.19 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.3666889Z   Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl.metadata (2.4 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.4608186Z Collecting virtualenv>=20.26.6 (from poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.4679727Z   Downloading virtualenv-21.19.0-py3-none-any.whl.metadata (3.9 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.5567380Z Collecting msgpack<2.0.0,>=0.5.2 (from cachecontrol<0.15.0,>=0.14.0->cachecontrol[filecache]<0.15.0,>=0.14.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.5602216Z   Downloading msgpack-1.2.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.5897871Z Collecting filelock>=3.8.0 (from cachecontrol[filecache]<0.15.0,>=0.14.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.5931317Z   Downloading filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.6048448Z Collecting crashtest<0.5.0,>=0.4.1 (from cleo<3.0.0,>=2.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:48.6089162Z   Downloading crashtest-0.4.1-py3-none-any.whl.metadata (1.1 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.0759407Z Collecting rapidfuzz<4.0.0,>=3.0.0 (from cleo<3.0.0,>=2.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.0798738Z   Downloading rapidfuzz-3.14.7-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.1031517Z Collecting urllib3>=2.2.2 (from dulwich<2,>=0.25.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.1076664Z   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.1275524Z Collecting SecretStorage>=3.2 (from keyring<26.0.0,>=25.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.1319937Z   Downloading secretstorage-3.5.0-py3-none-any.whl.metadata (4.0 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.1473557Z Collecting jeepney>=0.4.2 (from keyring<26.0.0,>=25.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.1559171Z   Downloading jeepney-0.9.0-py3-none-any.whl.metadata (1.2 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.1709959Z Collecting jaraco.classes (from keyring<26.0.0,>=25.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.1745615Z   Downloading jaraco.classes-3.4.0-py3-none-any.whl.metadata (2.6 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.2013238Z Collecting jaraco.functools (from keyring<26.0.0,>=25.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.2056819Z   Downloading jaraco_functools-4.6.0-py3-none-any.whl.metadata (2.9 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.2245678Z Collecting jaraco.context (from keyring<26.0.0,>=25.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.2284826Z   Downloading jaraco_context-6.1.2-py3-none-any.whl.metadata (4.2 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.3665049Z Collecting charset_normalizer<4,>=2 (from requests<3.0,>=2.26->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.3712483Z   Downloading charset_normalizer-3.5.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.3902385Z Collecting idna<4,>=2.5 (from requests<3.0,>=2.26->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.4044308Z   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.4254436Z Collecting certifi>=2023.5.7 (from requests<3.0,>=2.26->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.4290092Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.4545288Z Collecting httpx2<3,>=2.14.0 (from pbs-installer[download,install]>=2025.6.10->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.4593556Z   Downloading httpx2-2.18.4-py3-none-any.whl.metadata (11 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.4847863Z Collecting anyio>=4.10 (from httpx2<3,>=2.14.0->pbs-installer[download,install]>=2025.6.10->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.4883222Z   Downloading anyio-4.17.0-py3-none-any.whl.metadata (4.2 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.5029762Z Collecting httpcore2==2.18.4 (from httpx2<3,>=2.14.0->pbs-installer[download,install]>=2025.6.10->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.5074592Z   Downloading httpcore2-2.18.4-py3-none-any.whl.metadata (32 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.5247150Z Collecting truststore>=0.10 (from httpx2<3,>=2.14.0->pbs-installer[download,install]>=2025.6.10->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.5287562Z   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.5428688Z Collecting h11>=0.16 (from httpcore2==2.18.4->httpx2<3,>=2.14.0->pbs-installer[download,install]>=2025.6.10->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.5476661Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.5679851Z Collecting typing_extensions>=4.16.0 (from anyio>=4.10->httpx2<3,>=2.14.0->pbs-installer[download,install]>=2025.6.10->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.5714859Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.8047864Z Collecting cryptography>=2.0 (from SecretStorage>=3.2->keyring<26.0.0,>=25.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.8091417Z   Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.9141355Z Collecting cffi>=2.0.0 (from cryptography>=2.0->SecretStorage>=3.2->keyring<26.0.0,>=25.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.9183003Z   Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.9326196Z Collecting pycparser (from cffi>=2.0.0->cryptography>=2.0->SecretStorage>=3.2->keyring<26.0.0,>=25.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.9378712Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.9693248Z Collecting distlib<1,>=0.4.3 (from virtualenv>=20.26.6->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:49.9762845Z   Downloading distlib-0.4.5-py2.py3-none-any.whl.metadata (5.3 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.0196718Z Collecting python-discovery>=1.9.2 (from virtualenv>=20.26.6->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.0251945Z   Downloading python_discovery-1.9.16-py3-none-any.whl.metadata (4.2 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.0481237Z Collecting more-itertools (from jaraco.classes->keyring<26.0.0,>=25.1.0->poetry==2.5.3)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.0518090Z   Downloading more_itertools-11.2.1-py3-none-any.whl.metadata (42 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.0683603Z Downloading poetry-2.5.3-py3-none-any.whl (307 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.0786358Z Downloading poetry_core-2.5.0-py3-none-any.whl (413 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.0854688Z Downloading build-1.6.1-py3-none-any.whl (31 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.0910430Z Downloading cachecontrol-0.14.4-py3-none-any.whl (22 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.0964259Z Downloading cleo-2.1.0-py3-none-any.whl (78 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1033014Z Downloading crashtest-0.4.1-py3-none-any.whl (7.6 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1162117Z Downloading dulwich-1.2.22-cp314-cp314-manylinux_2_28_x86_64.whl (1.6 MB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1281289Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.6/1.6 MB 250.4 MB/s  0:00:00
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1316307Z Downloading fastjsonschema-2.22.3-py3-none-any.whl (28 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1372030Z Downloading findpython-0.8.0-py3-none-any.whl (21 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1434297Z Downloading installer-1.1.0-py3-none-any.whl (464 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1504208Z Downloading keyring-25.7.0-py3-none-any.whl (39 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1562485Z Downloading msgpack-1.2.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (465 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1627644Z Downloading pkginfo-2.0-py3-none-any.whl (16 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1685064Z Downloading platformdirs-4.16.0-py3-none-any.whl (95 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1744024Z Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.1797391Z Downloading rapidfuzz-3.14.7-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2020418Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 154.5 MB/s  0:00:00
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2056515Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2119173Z Downloading charset_normalizer-3.5.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2178992Z Downloading idna-3.22-py3-none-any.whl (70 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2239480Z Downloading requests_toolbelt-1.0.0-py2.py3-none-any.whl (54 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2299892Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2354424Z Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2414043Z Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2508048Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2585878Z Downloading filelock-4.7.0-py3-none-any.whl (250 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2686800Z Downloading jeepney-0.9.0-py3-none-any.whl (49 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2752333Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2816181Z Downloading pbs_installer-2026.12.15-py3-none-any.whl (118 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2874002Z Downloading httpx2-2.18.4-py3-none-any.whl (100 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2931165Z Downloading httpcore2-2.18.4-py3-none-any.whl (88 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.2991401Z Downloading anyio-4.17.0-py3-none-any.whl (134 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3050117Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3105221Z Downloading secretstorage-3.5.0-py3-none-any.whl (15 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3162933Z Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3349520Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 314.9 MB/s  0:00:00
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3388250Z Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3554684Z Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3606952Z Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3698780Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3765740Z Downloading virtualenv-21.19.0-py3-none-any.whl (3.0 MB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3895290Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 294.7 MB/s  0:00:00
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.3931828Z Downloading distlib-0.4.5-py2.py3-none-any.whl (474 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.4005731Z Downloading python_discovery-1.9.16-py3-none-any.whl (101 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.4063808Z Downloading jaraco.classes-3.4.0-py3-none-any.whl (6.8 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.4138559Z Downloading jaraco_context-6.1.2-py3-none-any.whl (7.9 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.4205371Z Downloading jaraco_functools-4.6.0-py3-none-any.whl (11 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.4269086Z Downloading more_itertools-11.2.1-py3-none-any.whl (74 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.4331265Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:50.6673536Z Installing collected packages: trove-classifiers, distlib, urllib3, typing_extensions, truststore, tomlkit, shellingham, rapidfuzz, pyproject-hooks, pycparser, poetry-core, platformdirs, pkginfo, pbs-installer, packaging, msgpack, more-itertools, jeepney, jaraco.context, installer, idna, h11, filelock, fastjsonschema, crashtest, charset_normalizer, certifi, requests, python-discovery, jaraco.functools, jaraco.classes, httpcore2, findpython, dulwich, cleo, cffi, build, anyio, virtualenv, requests-toolbelt, httpx2, cryptography, cachecontrol, SecretStorage, keyring, poetry
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:54.6792457Z 
+Build & test (Python 3.14)	Install Poetry	2026-12-30T01:21:54.6837972Z Successfully installed SecretStorage-3.5.0 anyio-4.17.0 build-1.6.1 cachecontrol-0.14.4 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 cleo-2.1.0 crashtest-0.4.1 cryptography-51.0.1 distlib-0.4.5 dulwich-1.2.22 fastjsonschema-2.22.3 filelock-4.7.0 findpython-0.8.0 h11-0.16.0 httpcore2-2.18.4 httpx2-2.18.4 idna-3.22 installer-1.1.0 jaraco.classes-3.4.0 jaraco.context-6.1.2 jaraco.functools-4.6.0 jeepney-0.9.0 keyring-25.7.0 more-itertools-11.2.1 msgpack-1.2.4 packaging-26.4 pbs-installer-2026.12.15 pkginfo-2.0 platformdirs-4.16.0 poetry-2.5.3 poetry-core-2.5.0 pycparser-3.12 pyproject-hooks-1.3.3 python-discovery-1.9.16 rapidfuzz-3.14.7 requests-2.34.2 requests-toolbelt-1.0.0 shellingham-1.5.4 tomlkit-0.15.3 trove-classifiers-2026.9.21.13 truststore-0.10.5 typing_extensions-4.16.0 urllib3-2.8.1 virtualenv-21.19.0
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	﻿2026-12-30T01:21:54.9254639Z ##[group]Run poetry install --no-interaction --no-ansi --extras milvus-lite
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:54.9255293Z [36;1mpoetry install --no-interaction --no-ansi --extras milvus-lite[0m
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:54.9295261Z shell: /usr/bin/bash -e {0}
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:54.9295535Z env:
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:54.9295815Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:54.9296277Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:54.9296724Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:54.9297152Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:54.9297547Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:54.9297944Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:54.9298280Z ##[endgroup]
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:55.6589691Z Creating virtualenv milvus-industrial-rag-yta-o9d9-py3.14 in /home/runner/.cache/pypoetry/virtualenvs
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:56.2529317Z Updating dependencies
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:56.2530205Z Resolving dependencies...
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7392371Z /tmp/tmp1eim943q/.venv/lib/python3.14/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7393142Z !!
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7393253Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7393403Z         ********************************************************************************
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7393940Z         Please consider removing the following classifiers in favor of a SPDX license expression:
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7394321Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7394558Z         License :: OSI Approved :: MIT License
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7394767Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7395103Z         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7395780Z         ********************************************************************************
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7396032Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7396112Z !!
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:57.7396341Z   self._finalize_license_expression()
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0038986Z /tmp/tmp1eim943q/.venv/lib/python3.14/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0040290Z !!
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0040469Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0040705Z         ********************************************************************************
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0041776Z         Please consider removing the following classifiers in favor of a SPDX license expression:
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0042353Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0042544Z         License :: OSI Approved :: MIT License
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0042772Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0043127Z         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0043697Z         ********************************************************************************
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0043949Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0044032Z !!
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:58.0044249Z   self._finalize_license_expression()
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.1760034Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.1761043Z Package operations: 25 installs, 0 updates, 0 removals
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.1761534Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.1763634Z   - Installing tzdata (2026.6)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.3842068Z   - Installing certifi (2026.11.20)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.3848520Z   - Installing charset-normalizer (3.5.3)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.3864034Z   - Installing idna (3.22)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.3878213Z   - Installing numpy (2.4.6)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.3887905Z   - Installing packaging (26.4)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.3899198Z   - Installing python-dateutil (4.0.0)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.3909854Z   - Installing typing-extensions (4.16.0)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:21:59.3931533Z   - Installing urllib3 (2.8.1)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.0788728Z   - Installing cachetools (8.0.5)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.0794874Z   - Installing iniconfig (2.3.1)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.0800092Z   - Installing faiss-cpu (1.16.1)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.0804839Z   - Installing pandas (3.1.2)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.0809248Z   - Installing dnspython (2.9.2)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.0815634Z   - Installing grpcio (1.86.1)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.0821848Z   - Installing pluggy (1.7.0)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.0827519Z   - Installing protobuf (7.37.1)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.1806826Z   - Installing pyarrow (27.0.0)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.1833562Z   - Installing pygments (2.21.1)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.2118198Z   - Installing python-dotenv (1.2.5)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:00.3340254Z   - Installing requests (2.34.2)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:02.4123435Z   - Installing jieba (0.42.1)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:02.4130261Z   - Installing milvus-lite (3.2.2)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:02.4135470Z   - Installing pytest (9.2.0)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:02.4139995Z   - Installing pymilvus (3.0.7)
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4647006Z /tmp/tmpn4w35nuw/.venv/lib/python3.14/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4648079Z !!
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4648272Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4648485Z         ********************************************************************************
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4649381Z         Please consider removing the following classifiers in favor of a SPDX license expression:
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4650037Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4650319Z         License :: OSI Approved :: MIT License
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4650667Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4651426Z         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4652476Z         ********************************************************************************
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4652978Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4653130Z !!
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:03.4653511Z   self._finalize_license_expression()
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2544005Z /tmp/tmpn4w35nuw/.venv/lib/python3.14/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2544733Z !!
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2544843Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2544992Z         ********************************************************************************
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2545520Z         Please consider removing the following classifiers in favor of a SPDX license expression:
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2546233Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2546405Z         License :: OSI Approved :: MIT License
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2546616Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2546938Z         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2547492Z         ********************************************************************************
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2547743Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2547830Z !!
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.2548047Z   self._finalize_license_expression()
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.5052576Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.5053184Z Writing lock file
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.5053569Z 
+Build & test (Python 3.14)	Install dependencies with Milvus Lite (real Milvus engine)	2026-12-30T01:22:05.5054140Z Installing the current project: milvus-industrial-rag (0.1.0)
+Build & test (Python 3.14)	Build wheel and sdist	﻿2026-12-30T01:22:05.9562963Z ##[group]Run poetry build
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:05.9563290Z [36;1mpoetry build[0m
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:05.9600048Z shell: /usr/bin/bash -e {0}
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:05.9600326Z env:
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:05.9600606Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:05.9601324Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:05.9601786Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:05.9602182Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:05.9602577Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:05.9602966Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:05.9603318Z ##[endgroup]
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:06.6127062Z Building milvus-industrial-rag (0.1.0)
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:06.6159989Z Building sdist
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:06.6176124Z   - Building sdist
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:06.6515382Z   - Built milvus_industrial_rag-0.1.0.tar.gz
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:06.6515985Z Building wheel
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:06.6532197Z   - Building wheel
+Build & test (Python 3.14)	Build wheel and sdist	2026-12-30T01:22:06.6724346Z   - Built milvus_industrial_rag-0.1.0-py3-none-any.whl
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	﻿2026-12-30T01:22:06.7796721Z ##[group]Run poetry run pytest -q
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:06.7797097Z [36;1mpoetry run pytest -q[0m
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:06.7834404Z shell: /usr/bin/bash -e {0}
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:06.7834706Z env:
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:06.7834987Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:06.7835440Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:06.7835882Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:06.7836274Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:06.7836682Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:06.7837077Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:06.7837414Z ##[endgroup]
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:37.0531969Z ........................................................................ [ 74%]
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5907881Z .........................                                                [100%]
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5908785Z =============================== warnings summary ===============================
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5909800Z tests/test_backend.py::test_dense_search_ranks_relevant_document_first
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5912160Z   /home/runner/.cache/pypoetry/virtualenvs/milvus-industrial-rag-yta-o9d9-py3.14/lib/python3.14/site-packages/jieba/__init__.py:44: SyntaxWarning: "\." is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\."? A raw string is also an option.
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5914368Z     re_han_default = re.compile("([\u4E00-\u9FD5a-zA-Z0-9+#&\._%\-]+)", re.U)
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5914925Z 
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5915439Z tests/test_backend.py::test_dense_search_ranks_relevant_document_first
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5918697Z   /home/runner/.cache/pypoetry/virtualenvs/milvus-industrial-rag-yta-o9d9-py3.14/lib/python3.14/site-packages/jieba/__init__.py:46: SyntaxWarning: "\s" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\s"? A raw string is also an option.
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5919945Z     re_skip_default = re.compile("(\r\n|\s)", re.U)
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5920485Z 
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5920708Z tests/test_backend.py::test_dense_search_ranks_relevant_document_first
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5922143Z   /home/runner/.cache/pypoetry/virtualenvs/milvus-industrial-rag-yta-o9d9-py3.14/lib/python3.14/site-packages/jieba/finalseg/__init__.py:78: SyntaxWarning: "\." is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\."? A raw string is also an option.
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5923322Z     re_skip = re.compile("([a-zA-Z0-9]+(?:\.\d+)?%?)")
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5923551Z 
+Build & test (Python 3.14)	Run tests against real Milvus engine (Milvus Lite)	2026-12-30T01:22:44.5923782Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	﻿2026-12-30T01:22:44.9849674Z ##[group]Run poetry run milvus-rag demo
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9850046Z [36;1mpoetry run milvus-rag demo[0m
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9886067Z shell: /usr/bin/bash -e {0}
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9886331Z env:
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9886603Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9887075Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9887536Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9887934Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9888347Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9888736Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9889088Z   MILVUS_RAG_URI: /tmp/ci-milvus-lite.db
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9889368Z   MILVUS_RAG_DATABASE: default
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:44.9889611Z ##[endgroup]
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:47.3553509Z Building prefix dict from the default dictionary ...
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:47.3555072Z Loading model from cache /tmp/jieba.cache
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.0758297Z Loading model cost 0.720 seconds.
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.0758834Z Prefix dict has been built successfully.
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1009039Z Milvus 后端演示（真实连接 Milvus，不走内存后端）
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1010297Z 目标：/tmp/ci-milvus-lite.db / database=default / collection=industrial_kb
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1011657Z 已加载文档 8 篇，切分并写入 8 个 chunk（清理过期 chunk 0 个）。
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1013219Z 
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1013764Z 问题：综采工作面瓦斯浓度达到多少必须撤出人员？
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1014946Z 回答：根据工业知识库检索结果：当回风顺槽瓦斯浓度达到1.0%时，必须停止工作、撤出人员并切断电源； [1] 进入综采工作面作业前，必须先检查液压支架、采煤机和刮板输送机的闭锁装置，确认瓦斯检查牌板数据与便携仪读数一致，严禁在支护不完好的区域停留。 [1] 工作面回采过程中，每班至少检查三次瓦斯浓度。 [1]
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1015805Z 引用：[1] 综采工作面作业规程 (coal_001)；[2] 煤矿井下瓦斯超限应急处置流程 (coal_002)；[3] 变电站设备巡检规程 (grid_001)
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1016199Z 
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1016482Z 问题：变电站红外测温发现开关柜触头温度超过多少需要停电检修？
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1017284Z 回答：根据工业知识库检索结果：红外测温发现高压开关柜触头温度超过80℃时，应判定为严重缺陷并安排停电检修； [1] 变电站值班人员每两小时进行一次例行巡视，重点检查主变压器油温、油位和套管接头温度。 [1] 主变压器顶层油温超过85℃时应立即报告值班长并开启冷却器。 [1]
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1018149Z 引用：[1] 变电站设备巡检规程 (grid_001)；[2] 设备检修工单典型故障案例 (maintenance_001)；[3] 离心泵点检与异常处置 (chemical_001)
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1018616Z 
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1018883Z 问题：风电机组齿轮箱轴承振动速度超过多少会触发预警？
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1019652Z 回答：根据工业知识库检索结果：风电机组齿轮箱振动监测系统每十分钟采集一次振动加速度数据。 [1] 当轴承振动速度有效值超过4.5毫米每秒时，系统发出预警并自动降低机组出力。 [1] 齿轮箱油温超过75℃时，值班人员应检查冷却风扇和油泵运行状态，必要时停机检查润滑系统。 [1]
+Build & test (Python 3.14)	Run CLI demo against Milvus Lite (no in-memory backend)	2026-12-30T01:22:48.1021148Z 引用：[1] 风电机组齿轮箱振动监测与预警 (wind_001)；[2] 设备检修工单典型故障案例 (maintenance_001)；[3] 离心泵点检与异常处置 (chemical_001)
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	﻿2026-12-30T01:22:48.3219679Z ##[group]Run poetry run milvus-rag ingest src/milvus_industrial_rag/data/industrial_docs.jsonl
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3220398Z [36;1mpoetry run milvus-rag ingest src/milvus_industrial_rag/data/industrial_docs.jsonl[0m
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3221271Z [36;1mpoetry run milvus-rag eval --top-k 3 --json-report eval-report.json[0m
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3257060Z shell: /usr/bin/bash -e {0}
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3257325Z env:
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3257611Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3258059Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3258493Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3258884Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3259301Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3259698Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3260061Z   MILVUS_RAG_URI: /tmp/ci-eval-milvus-lite.db
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3260417Z   MILVUS_RAG_DATABASE: default
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:48.3260657Z ##[endgroup]
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:50.6768949Z Building prefix dict from the default dictionary ...
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:50.6771398Z Loading model from cache /tmp/jieba.cache
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:51.4191826Z Loading model cost 0.742 seconds.
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:51.4192454Z Prefix dict has been built successfully.
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:51.4271931Z 已写入 Milvus collection industrial_kb：文档 8 篇，chunk 8 个，清理过期 chunk 0 个。
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:52.9556152Z Building prefix dict from the default dictionary ...
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:52.9557911Z Loading model from cache /tmp/jieba.cache
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:53.6997325Z Loading model cost 0.744 seconds.
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:53.6997848Z Prefix dict has been built successfully.
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:53.7854504Z 评测问题 23 条（可回答 19 / 不可回答 4），top_k=3，mode=hybrid，domain_filter=True，rerank=off
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:53.7855328Z 检索：recall@3=1.0000 hit_rate@3=1.0000 MRR@3=0.9737 nDCG@3=0.9806
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:53.7856039Z 回答：keyword_exact=1.0000 keyword_coverage=1.0000 citation_precision=0.9737 citation_coverage=1.0000 false_refusal=0.0000
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:53.7856726Z 拒答：unanswerable_refusal_rate=1.0000 (4 条不可回答问题)
+Build & test (Python 3.14)	Run golden QA evaluation against Milvus Lite	2026-12-30T01:22:53.7857094Z JSON 报告已写入 eval-report.json
+Build & test (Python 3.14)	Smoke test wheel in clean venv	﻿2026-12-30T01:22:53.9592529Z ##[group]Run python -m venv /tmp/wheel-smoke
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9592933Z [36;1mpython -m venv /tmp/wheel-smoke[0m
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9593328Z [36;1m/tmp/wheel-smoke/bin/python -m pip install --quiet dist/*.whl[0m
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9593740Z [36;1m/tmp/wheel-smoke/bin/milvus-rag --help[0m
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9629108Z shell: /usr/bin/bash -e {0}
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9629367Z env:
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9629639Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9630114Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9630563Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9631165Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9631646Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9632037Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:53.9632385Z ##[endgroup]
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:56.9335077Z 
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:56.9335776Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:56.9336383Z [notice] To update, run: /tmp/wheel-smoke/bin/python -m pip install --upgrade pip
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0795388Z usage: milvus-rag [-h] {demo,search,ask,ingest,eval,benchmark} ...
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0796106Z 
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0796566Z 工业知识库 RAG：基于 Milvus 向量检索（不走内存后端）
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0796956Z 
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0797092Z positional arguments:
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0797459Z   {demo,search,ask,ingest,eval,benchmark}
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0798382Z     demo                向 Milvus 写入内置示例文档并运行问答演示
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0798875Z     search              在 Milvus 知识库中检索并打印命中片段
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0799351Z     ask                 在 Milvus 知识库中检索并生成带引用的回答
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0799852Z     ingest              把 JSONL 文档切分、向量化并写入 Milvus 集合
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0800363Z     eval                用 golden QA 集评测检索与回答质量
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0801109Z     benchmark           对独立压测集合执行写入与并发检索基准
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0801408Z 
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0801530Z options:
+Build & test (Python 3.14)	Smoke test wheel in clean venv	2026-12-30T01:22:57.0801814Z   -h, --help            show this help message and exit
+Build & test (Python 3.14)	Post Set up Python	﻿2026-12-30T01:22:57.1062751Z Post job cleanup.
+Build & test (Python 3.14)	Post Checkout	﻿2026-12-30T01:22:57.2395517Z Post job cleanup.
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3388767Z [command]/usr/bin/git version
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3439645Z git version 2.56.1
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3479709Z Temporarily overriding HOME='/home/runner/work/_temp/c6333e8c-21a7-4afb-baea-bbe4ec6a67ee' before making global git config changes
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3481555Z Adding repository directory to the temporary git global config as a safe directory
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3485128Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/milvus-industrial-rag/milvus-industrial-rag
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3526805Z Removing SSH command configuration
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3534275Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3574291Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3924182Z Removing HTTP extra header
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3951960Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.3999206Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4326487Z Removing includeIf entries pointing to credentials config files
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4333195Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4361917Z includeif.gitdir:/home/runner/work/milvus-industrial-rag/milvus-industrial-rag/.git.path
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4363121Z includeif.gitdir:/home/runner/work/milvus-industrial-rag/milvus-industrial-rag/.git/worktrees/*.path
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4364359Z includeif.gitdir:/github/workspace/.git.path
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4365200Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4373160Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/milvus-industrial-rag/milvus-industrial-rag/.git.path
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4397920Z /home/runner/work/_temp/git-credentials-39d3b39e-7ffd-44bb-a2da-9fa3701c3fb2.config
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4409360Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/milvus-industrial-rag/milvus-industrial-rag/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-39d3b39e\-7ffd\-44bb\-a2da\-9fa3701c3fb2\.config
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4445930Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/milvus-industrial-rag/milvus-industrial-rag/.git/worktrees/*.path
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4472325Z /home/runner/work/_temp/git-credentials-39d3b39e-7ffd-44bb-a2da-9fa3701c3fb2.config
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4481688Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/milvus-industrial-rag/milvus-industrial-rag/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-39d3b39e\-7ffd\-44bb\-a2da\-9fa3701c3fb2\.config
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4515381Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4541372Z /github/runner_temp/git-credentials-39d3b39e-7ffd-44bb-a2da-9fa3701c3fb2.config
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4547007Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-39d3b39e\-7ffd\-44bb\-a2da\-9fa3701c3fb2\.config
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4580657Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4604606Z /github/runner_temp/git-credentials-39d3b39e-7ffd-44bb-a2da-9fa3701c3fb2.config
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4614724Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-39d3b39e\-7ffd\-44bb\-a2da\-9fa3701c3fb2\.config
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4652188Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build & test (Python 3.14)	Post Checkout	2026-12-30T01:22:57.4929322Z Removing credentials config '/home/runner/work/_temp/git-credentials-39d3b39e-7ffd-44bb-a2da-9fa3701c3fb2.config'
+Build & test (Python 3.14)	Complete job	﻿2026-12-30T01:22:57.5087859Z Cleaning up orphan processes
